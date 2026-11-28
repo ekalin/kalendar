@@ -39,6 +39,10 @@ provide [pull requests](https://github.com/ekalin/kalendar/pulls).
 
 ## Changelog
 
+### v11 (Unreleased)
+
+* Support for Android 17.
+
 ### v10
 
 * Support for Android 16.

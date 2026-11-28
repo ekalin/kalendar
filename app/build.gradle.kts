@@ -8,8 +8,8 @@ val versionPatch = 0
 val versionBuild = 1
 
 val minSdkVersion = 23
-val compileSdkVersion = 36
-val targetSdkVersion = 36
+val compileSdkVersion = 37
+val targetSdkVersion = 37
 
 java {
     toolchain {
