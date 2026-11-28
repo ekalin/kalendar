@@ -39,7 +39,7 @@ provide [pull requests](https://github.com/ekalin/kalendar/pulls).
 
 ## Changelog
 
-### v11 (Unreleased)
+### v11
 
 * Support for OpenTasks has been dropped, as the app has not been updated and is not available anymore for new installs.
 * Support for Android 17.

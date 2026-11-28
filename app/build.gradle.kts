@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-val versionMajor = 10
+val versionMajor = 11
 val versionMinor = 0
 val versionPatch = 0
 val versionBuild = 1
