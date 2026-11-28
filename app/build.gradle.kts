@@ -55,6 +55,7 @@ android {
     }
 }
 
+val mockitoAgent = configurations.create("mockitoAgent")
 dependencies {
     implementation(platform(libs.kotlin.bom))
 
@@ -67,8 +68,15 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.truth)
     testImplementation(libs.mockito.core)
+    mockitoAgent(libs.mockito.core) { isTransitive = false }
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.robolectrict)
+}
+
+tasks.withType<Test> {
+    jvmArgumentProviders.add(objects.newInstance<MockitoAgentProvider>().apply {
+        agentJar.from(mockitoAgent)
+    })
 }
 
 fun generateVersionCode(): Int =
@@ -79,3 +87,12 @@ fun generateVersionCode(): Int =
 
 fun generateVersionName(): String =
     "${versionMajor}.${versionMinor}.${versionPatch}"
+
+abstract class MockitoAgentProvider : CommandLineArgumentProvider {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val agentJar: ConfigurableFileCollection
+
+    override fun asArguments(): Iterable<String> =
+        listOf("-javaagent:${agentJar.asPath}")
+}
