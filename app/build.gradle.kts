@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.application")
+    alias(libs.plugins.android.application)
 }
 
 val versionMajor = 10
@@ -56,19 +56,19 @@ android {
 }
 
 dependencies {
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:${rootProject.extra["kotlinVersion"]}"))
+    implementation(platform(libs.kotlin.bom))
 
-    implementation("androidx.appcompat:appcompat:${rootProject.extra["appCompatVersion"]}")
-    implementation("androidx.core:core-remoteviews:${rootProject.extra["coreRemoteViewsVersion"]}")
-    implementation("androidx.preference:preference:${rootProject.extra["preferenceVersion"]}")
-    implementation("joda-time:joda-time:${rootProject.extra["jodaTimeVersion"]}")
-    implementation("com.jaredrummler:colorpicker:${rootProject.extra["colorPickerVersion"]}")
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.remoteviews)
+    implementation(libs.androidx.preference)
+    implementation(libs.joda.time)
+    implementation(libs.jaredrummler.colorpicker)
 
-    testImplementation("junit:junit:${rootProject.extra["junitVersion"]}")
-    testImplementation("com.google.truth:truth:${rootProject.extra["truthVersion"]}")
-    testImplementation("org.mockito:mockito-core:${rootProject.extra["mockitoVersion"]}")
-    testImplementation("androidx.test:core:${rootProject.extra["testCoreVersion"]}")
-    testImplementation("org.robolectric:robolectric:${rootProject.extra["robolectricVersion"]}")
+    testImplementation(libs.junit)
+    testImplementation(libs.truth)
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.robolectrict)
 }
 
 fun generateVersionCode(): Int =
