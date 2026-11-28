@@ -12,7 +12,6 @@ buildscript {
         appCompatVersion = '1.7.1'
         colorPickerVersion = '1.1.0'
         coreRemoteViewsVersion = '1.1.0'
-        desugarVersion = '2.1.5'
         jodaTimeVersion = '2.14.0'
         junitVersion = '4.13.2'
         kotlinVersion = '1.8.22'

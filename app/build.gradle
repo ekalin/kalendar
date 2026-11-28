@@ -5,6 +5,12 @@ ext.versionMinor = 0
 ext.versionPatch = 0
 ext.versionBuild = 1
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
 android {
     compileSdkVersion rootProject.compileSdkVersion
 
@@ -32,12 +38,6 @@ android {
                 warning 'MissingTranslation', 'InvalidPackage'
             }
         }
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-        coreLibraryDesugaringEnabled true
     }
 
     testOptions {
@@ -80,8 +80,6 @@ dependencies {
     implementation "androidx.preference:preference:$preferenceVersion"
     implementation "joda-time:joda-time:$jodaTimeVersion"
     implementation "com.jaredrummler:colorpicker:$colorPickerVersion"
-
-    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:$desugarVersion"
 
     testImplementation "junit:junit:$junitVersion"
     testImplementation "com.google.truth:truth:$truthVersion"
