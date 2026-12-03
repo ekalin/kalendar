@@ -1,5 +1,7 @@
 package com.github.ekalin.kalendar.calendar;
 
+import com.github.ekalin.kalendar.prefs.InstanceSettings;
+import com.github.ekalin.kalendar.util.DateUtil;
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 import org.junit.Test;
@@ -8,9 +10,6 @@ import org.mockito.Mockito;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
-import com.github.ekalin.kalendar.prefs.InstanceSettings;
-import com.github.ekalin.kalendar.util.DateUtil;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -31,16 +30,16 @@ public class CalendarEventTest {
         DateTimeZone zone = DateTimeZone.forID("America/Sao_Paulo");
         CalendarEvent event = new CalendarEvent(Mockito.mock(InstanceSettings.class), zone, true);
 
-        long millis = toMillis("2018-11-04T00:00:00");
+        long millis = toMillis("2018-11-04T03:00:00 +03:00");
         event.setStartMillis(millis);
 
-        assertThat(event.getStartDate().getMillis()).isEqualTo(toMillis("2018-11-04T01:00:00"));
+        assertThat(event.getStartDate().getMillis()).isEqualTo(toMillis("2018-11-04T01:00:00 -02:00"));
     }
 
     private long toMillis(String iso8601time) {
         Date date;
         try {
-            date = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(iso8601time);
+            date = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss X").parse(iso8601time);
         } catch (ParseException e) {
             throw new IllegalArgumentException(iso8601time, e);
         }
