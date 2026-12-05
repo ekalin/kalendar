@@ -7,7 +7,7 @@ val versionMinor = 0
 val versionPatch = 0
 val versionBuild = 1
 
-val minSdkVersion = 23
+val minSdkVersion = 26
 val compileSdkVersion = 37
 val targetSdkVersion = 37
 

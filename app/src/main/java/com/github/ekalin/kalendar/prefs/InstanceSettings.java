@@ -2,24 +2,20 @@ package com.github.ekalin.kalendar.prefs;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 import androidx.annotation.ColorInt;
-
-import org.joda.time.DateTimeZone;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import com.github.ekalin.kalendar.Alignment;
 import com.github.ekalin.kalendar.EndedSomeTimeAgo;
 import com.github.ekalin.kalendar.TextSizeScale;
 import com.github.ekalin.kalendar.task.TaskProvider;
 import com.github.ekalin.kalendar.util.DateUtil;
 import com.github.ekalin.kalendar.widget.EventEntryLayout;
+import org.joda.time.DateTimeZone;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
-import java.io.File;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -457,13 +453,7 @@ public class InstanceSettings {
             Log.w(getClass().getSimpleName(), "Could not commit prefs change before deletion");
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            context.deleteSharedPreferences(nameForWidget(widgetId));
-        } else {
-            File sharedPrefsDir = new File(context.getFilesDir().getParentFile(), "shared_prefs");
-            File sharedPrefFile = new File(sharedPrefsDir, nameForWidget(widgetId) + ".xml");
-            sharedPrefFile.delete();
-        }
+        context.deleteSharedPreferences(nameForWidget(widgetId));
     }
 
     @Override
