@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.CalendarContract;
 import android.text.TextUtils;
-
 import com.github.ekalin.kalendar.KalendarClickReceiver;
 import com.github.ekalin.kalendar.R;
 import com.github.ekalin.kalendar.prefs.EventSource;
@@ -63,7 +62,7 @@ public class SamsungTasksProvider extends AbstractTaskProvider {
         whereBuilder.append(AND).append(SamsungTasksContract.Tasks.COLUMN_DELETED).append(EQUALS).append("0");
 
         whereBuilder.append(AND_BRACKET)
-                .append(COLUMN_EFFECTIVE_START_DATE).append(LTE).append(mEndOfTimeRange.getMillis())
+                .append(COLUMN_EFFECTIVE_START_DATE).append(LTE).append(mEndOfTimeRange.toInstant().toEpochMilli())
                 .append(OR)
                 .append(COLUMN_EFFECTIVE_START_DATE).append(IS_NULL)
                 .append(CLOSING_BRACKET);

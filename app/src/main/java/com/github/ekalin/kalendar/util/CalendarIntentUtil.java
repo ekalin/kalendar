@@ -5,19 +5,18 @@ import android.content.Intent;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import android.provider.CalendarContract.Events;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.KalendarClickReceiver;
+
+import java.time.ZonedDateTime;
 
 public class CalendarIntentUtil {
     private static final String TIME = "time";
 
-    public static Intent createOpenCalendarAtDayFillInIntent(DateTime goToTime) {
+    public static Intent createOpenCalendarAtDayFillInIntent(ZonedDateTime goToTime) {
         Intent intent = new Intent();
         Uri.Builder uriBuilder = CalendarContract.CONTENT_URI.buildUpon();
         uriBuilder.appendPath(TIME);
-        ContentUris.appendId(uriBuilder, goToTime.getMillis());
+        ContentUris.appendId(uriBuilder, goToTime.toInstant().toEpochMilli());
         intent.putExtra(KalendarClickReceiver.VIEW_ENTRY_DATA, uriBuilder.toString());
         return intent;
     }

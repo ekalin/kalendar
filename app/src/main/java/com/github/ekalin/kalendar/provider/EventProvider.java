@@ -6,16 +6,15 @@ import android.database.sqlite.SQLiteException;
 import android.net.Uri;
 import android.util.Log;
 import androidx.annotation.NonNull;
+import com.github.ekalin.kalendar.prefs.InstanceSettings;
+import com.github.ekalin.kalendar.util.DateUtil;
 
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
-
-import com.github.ekalin.kalendar.prefs.InstanceSettings;
-import com.github.ekalin.kalendar.util.DateUtil;
 
 import static android.graphics.Color.argb;
 import static android.graphics.Color.blue;
@@ -39,10 +38,10 @@ public abstract class EventProvider {
     protected final InstanceSettings settings;
 
     // Below are parameters, which may change in settings
-    protected DateTimeZone zone;
+    protected ZoneId zone;
     protected KeywordsFilter mKeywordsFilter;
-    protected DateTime mStartOfTimeRange;
-    protected DateTime mEndOfTimeRange;
+    protected ZonedDateTime mStartOfTimeRange;
+    protected ZonedDateTime mEndOfTimeRange;
 
     public EventProvider(Context context, int widgetId, InstanceSettings settings) {
         this.context = context;
@@ -57,11 +56,11 @@ public abstract class EventProvider {
         mEndOfTimeRange = getEndOfTimeRange(DateUtil.now(zone));
     }
 
-    private DateTime getEndOfTimeRange(DateTime now) {
+    private ZonedDateTime getEndOfTimeRange(ZonedDateTime now) {
         int dateRange = getSettings().getEventRange();
         return dateRange > 0
                 ? now.plusDays(dateRange)
-                : now.withTimeAtStartOfDay().plusDays(1);
+                : now.with(LocalTime.MIN).plusDays(1);
     }
 
     @NonNull

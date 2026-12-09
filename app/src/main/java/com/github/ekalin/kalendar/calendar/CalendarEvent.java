@@ -1,34 +1,35 @@
 package com.github.ekalin.kalendar.calendar;
 
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-import org.joda.time.LocalDateTime;
-
-import com.github.ekalin.kalendar.BuildConfig;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.util.DateUtil;
 
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+
 public class CalendarEvent {
     private final InstanceSettings settings;
-    private final DateTimeZone zone;
+    private final ZoneId zone;
     private final boolean allDay;
 
     private int eventId;
     private String title;
-    private DateTime startDate;
-    private DateTime endDate;
+    private ZonedDateTime startDate;
+    private ZonedDateTime endDate;
     private int color;
     private String location;
     private boolean alarmActive;
     private boolean recurring;
 
-    public CalendarEvent(InstanceSettings settings, DateTimeZone zone, boolean allDay) {
+    public CalendarEvent(InstanceSettings settings, ZoneId zone, boolean allDay) {
         this.settings = settings;
         this.zone = zone;
         this.allDay = allDay;
     }
 
-    public DateTime getStartDate() {
+    public ZonedDateTime getStartDate() {
         return startDate;
     }
 
@@ -41,35 +42,15 @@ public class CalendarEvent {
         return dateToMillis(startDate);
     }
 
-    private DateTime dateFromMillis(long millis) {
-        return allDay ? fromAllDayMillis(millis) : new DateTime(millis, zone);
+    private ZonedDateTime dateFromMillis(long millis) {
+        return allDay ? fromAllDayMillis(millis) : ZonedDateTime.ofInstant(Instant.ofEpochMilli(millis), zone);
     }
 
-    /**
-     * Implemented based on this answer: http://stackoverflow.com/a/5451245/297710
-     */
-    private DateTime fromAllDayMillis(long millis) {
-        String msgLog = "millis=" + millis;
-        DateTime fixed;
-        try {
-            DateTime utcDate = new DateTime(millis, DateTimeZone.UTC);
-            LocalDateTime ldt = new LocalDateTime()
-                    .withYear(utcDate.getYear())
-                    .withMonthOfYear(utcDate.getMonthOfYear())
-                    .withDayOfMonth(utcDate.getDayOfMonth())
-                    .withMillisOfDay(0);
-            int hour = 0;
-            while (zone.isLocalDateTimeGap(ldt)) {
-                ldt = ldt.withHourOfDay(++hour);
-            }
-            fixed = ldt.toDateTime(zone);
-            msgLog += " -> " + fixed;
-            if (BuildConfig.DEBUG) {
-            }
-        } catch (org.joda.time.IllegalInstantException e) {
-            throw new org.joda.time.IllegalInstantException(msgLog + " caused by: " + e);
-        }
-        return fixed;
+    private ZonedDateTime fromAllDayMillis(long millis) {
+        ZonedDateTime utcDate = ZonedDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneOffset.UTC);
+        return ZonedDateTime.of(utcDate.getYear(), utcDate.getMonthValue(), utcDate.getDayOfMonth(),
+                0, 0, 0, 0,
+                zone);
     }
 
     private void fixEndDate() {
@@ -94,7 +75,7 @@ public class CalendarEvent {
         this.title = title;
     }
 
-    public DateTime getEndDate() {
+    public ZonedDateTime getEndDate() {
         return endDate;
     }
 
@@ -107,17 +88,17 @@ public class CalendarEvent {
         return dateToMillis(endDate);
     }
 
-    private long dateToMillis(DateTime date) {
-        return allDay ? toAllDayMillis(date) : date.getMillis();
+    private long dateToMillis(ZonedDateTime date) {
+        return allDay ? toAllDayMillis(date) : date.toInstant().toEpochMilli();
     }
 
-    private long toAllDayMillis(DateTime date) {
-        DateTime utcDate = new DateTime(date.getYear(), date.getMonthOfYear(), date.getDayOfMonth(), 0, 0,
-                DateTimeZone.UTC);
-        return utcDate.getMillis();
+    private long toAllDayMillis(ZonedDateTime date) {
+        ZonedDateTime utcDate = ZonedDateTime.of(date.getYear(), date.getMonthValue(), date.getDayOfMonth(), 0, 0, 0, 0,
+                ZoneOffset.UTC);
+        return utcDate.toInstant().toEpochMilli();
     }
 
-    public DateTimeZone getZone() {
+    public ZoneId getZone() {
         return zone;
     }
 
@@ -193,12 +174,12 @@ public class CalendarEvent {
     }
 
     public boolean isActive() {
-        DateTime now = DateUtil.now(zone);
+        ZonedDateTime now = DateUtil.now(zone);
         return startDate.isBefore(now) && endDate.isAfter(now);
     }
 
     public boolean isPartOfMultiDayEvent() {
-        return endDate.withTimeAtStartOfDay().isAfter(startDate.withTimeAtStartOfDay());
+        return endDate.with(LocalTime.MIN).isAfter(startDate.with(LocalTime.MIN));
     }
 
     public InstanceSettings getSettings() {

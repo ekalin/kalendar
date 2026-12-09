@@ -3,27 +3,25 @@ package com.github.ekalin.kalendar.task.samsung;
 import android.content.Context;
 import android.database.MatrixCursor;
 import androidx.test.core.app.ApplicationProvider;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
+import com.github.ekalin.kalendar.prefs.AllSettings;
+import com.github.ekalin.kalendar.prefs.EventSource;
+import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
+import com.github.ekalin.kalendar.task.TaskEvent;
+import com.github.ekalin.kalendar.testutil.ContentProviderForTests;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import com.github.ekalin.kalendar.prefs.AllSettings;
-import com.github.ekalin.kalendar.prefs.EventSource;
-import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
-import com.github.ekalin.kalendar.task.TaskEvent;
-import com.github.ekalin.kalendar.testutil.ContentProviderForTests;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -66,8 +64,8 @@ public class SamsungTasksProviderTest {
             matrixCursor.newRow()
                     .add(SamsungTasksContract.Tasks.COLUMN_ID, task.getId())
                     .add(SamsungTasksContract.Tasks.COLUMN_TITLE, task.getTitle())
-                    .add(COLUMN_START_DATE, task.getStartDate().getMillis())
-                    .add(SamsungTasksContract.Tasks.COLUMN_DUE_DATE, task.getDueDate().getMillis())
+                    .add(COLUMN_START_DATE, task.getStartDate().toInstant().toEpochMilli())
+                    .add(SamsungTasksContract.Tasks.COLUMN_DUE_DATE, task.getDueDate().toInstant().toEpochMilli())
                     .add(SamsungTasksContract.Tasks.COLUMN_COLOR, task.getColor())
                     .add(SamsungTasksContract.Tasks.COLUMN_LIST_ID, 1);
         }
@@ -78,20 +76,20 @@ public class SamsungTasksProviderTest {
 
     private List<TaskEvent> createTaskEvents() {
         List<TaskEvent> tasks = new ArrayList<>();
-        tasks.add(createTaskEvent(6L, "Test task 2", DateTime.now().plusDays(1), DateTime.now().plusDays(2),
+        tasks.add(createTaskEvent(6L, "Test task 2", ZonedDateTime.now().plusDays(1), ZonedDateTime.now().plusDays(2),
                 0xff000011));
-        tasks.add(createTaskEvent(3L, "Test task 1", DateTime.now().minusDays(10), DateTime.now().plusDays(3),
+        tasks.add(createTaskEvent(3L, "Test task 1", ZonedDateTime.now().minusDays(10), ZonedDateTime.now().plusDays(3),
                 0xff000022));
-        tasks.add(createTaskEvent(15L, "Test task 3", DateTime.now(), DateTime.now().plusDays(1), 0xff000033));
+        tasks.add(createTaskEvent(15L, "Test task 3", ZonedDateTime.now(), ZonedDateTime.now().plusDays(1), 0xff000033));
         return tasks;
     }
 
-    private TaskEvent createTaskEvent(long id, String title, DateTime startDate, DateTime dueDate, int color) {
+    private TaskEvent createTaskEvent(long id, String title, ZonedDateTime startDate, ZonedDateTime dueDate, int color) {
         TaskEvent event = new TaskEvent();
         event.setId(id);
         event.setTitle(title);
-        event.setZone(DateTimeZone.getDefault());
-        event.setDates(startDate.getMillis(), dueDate.getMillis());
+        event.setZone(ZoneId.systemDefault());
+        event.setDates(startDate.toInstant().toEpochMilli(), dueDate.toInstant().toEpochMilli());
         event.setColor(color);
         return event;
     }

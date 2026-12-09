@@ -11,15 +11,14 @@ import com.github.ekalin.kalendar.TextSizeScale;
 import com.github.ekalin.kalendar.task.TaskProvider;
 import com.github.ekalin.kalendar.util.DateUtil;
 import com.github.ekalin.kalendar.widget.EventEntryLayout;
-import org.joda.time.DateTimeZone;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.TimeZone;
 
 /**
  * Loaded settings of one Widget
@@ -53,20 +52,26 @@ public class InstanceSettings {
 
     // Colors
     static final String PREF_EVENT_COLOR = "eventColor";
-    @ColorInt static final int PREF_EVENT_COLOR_DEFAULT = 0xffffffff;
+    @ColorInt
+    static final int PREF_EVENT_COLOR_DEFAULT = 0xffffffff;
     static final String PREF_CURRENT_EVENT_COLOR = "currentEventColor";
-    @ColorInt static final int PREF_CURRENT_EVENT_COLOR_DEFAULT = 0xffffe900;
+    @ColorInt
+    static final int PREF_CURRENT_EVENT_COLOR_DEFAULT = 0xffffe900;
     static final String PREF_DAY_HEADER_COLOR = "dayHeaderColor";
-    @ColorInt static final int PREF_DAY_HEADER_COLOR_DEFAULT = 0xffffffff;
+    @ColorInt
+    static final int PREF_DAY_HEADER_COLOR_DEFAULT = 0xffffffff;
     static final String PREF_WIDGET_HEADER_COLOR = "widgetHeaderColor";
-    @ColorInt static final int PREF_WIDGET_HEADER_COLOR_DEFAULT = 0x9affffff;
+    @ColorInt
+    static final int PREF_WIDGET_HEADER_COLOR_DEFAULT = 0x9affffff;
     static final String PREF_WIDGET_HEADER_BACKGROUND_COLOR = "widgetHeaderBackgroundColor";
     @ColorInt
     static final int PREF_WIDGET_HEADER_BACKGROUND_COLOR_DEFAULT = 0x00000000;
     static final String PREF_BACKGROUND_COLOR = "backgroundColor";
-    @ColorInt static final int PREF_BACKGROUND_COLOR_DEFAULT = 0x80000000;
+    @ColorInt
+    static final int PREF_BACKGROUND_COLOR_DEFAULT = 0x80000000;
     static final String PREF_PAST_EVENTS_BACKGROUND_COLOR = "pastEventsBackgroundColor";
-    @ColorInt static final int PREF_PAST_EVENTS_BACKGROUND_COLOR_DEFAULT = 0x4affff2b;
+    @ColorInt
+    static final int PREF_PAST_EVENTS_BACKGROUND_COLOR_DEFAULT = 0x4affff2b;
 
     // Event details
     static final String PREF_SHOW_END_TIME = "showEndTime";
@@ -336,9 +341,12 @@ public class InstanceSettings {
         sharedPreferences.edit().putString(PREF_LOCKED_TIME_ZONE_ID, lockedTimeZoneId).apply();
     }
 
-    public DateTimeZone getTimeZone() {
-        return DateTimeZone.forID(DateUtil.validatedTimeZoneId(
-                isTimeZoneLocked() ? getLockedTimeZoneId() : TimeZone.getDefault().getID()));
+    public ZoneId getTimeZone() {
+        if (isTimeZoneLocked()) {
+            return DateUtil.validatedTimeZoneId(getLockedTimeZoneId());
+        } else {
+            return ZoneId.systemDefault();
+        }
     }
 
     public int getEventColor() {

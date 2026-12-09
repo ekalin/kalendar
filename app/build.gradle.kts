@@ -62,7 +62,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.remoteviews)
     implementation(libs.androidx.preference)
-    implementation(libs.joda.time)
     implementation(libs.jaredrummler.colorpicker)
 
     testImplementation(libs.junit)

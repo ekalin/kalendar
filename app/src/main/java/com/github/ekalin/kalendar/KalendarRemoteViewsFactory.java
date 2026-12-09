@@ -7,9 +7,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.widget.RemoteViewsCompat;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.prefs.AllSettings;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.util.DateUtil;
@@ -17,6 +14,7 @@ import com.github.ekalin.kalendar.util.PermissionsUtil;
 import com.github.ekalin.kalendar.widget.EmptyListMessageVisualizer;
 import com.github.ekalin.kalendar.widget.WidgetEntry;
 
+import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -40,7 +38,7 @@ public class KalendarRemoteViewsFactory {
         this.widgetEntryFactory = new WidgetEntryFactory(context, widgetId, settings);
     }
 
-    public DateTime updateWidget() {
+    public ZonedDateTime updateWidget() {
         Log.d(TAG, "Starting update for " + widgetId);
         try {
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
@@ -147,12 +145,12 @@ public class KalendarRemoteViewsFactory {
                 KalendarClickReceiver.createMutablePendingIntentForAction(KalendarClickReceiver.KalendarAction.VIEW_ENTRY, settings));
     }
 
-    private DateTime nextUpdateTime(List<WidgetEntry> entries) {
-        DateTime now = DateUtil.now(settings.getTimeZone());
-        DateTime nextUpdate = DateUtil.startOfNextDay(now);
+    private ZonedDateTime nextUpdateTime(List<WidgetEntry> entries) {
+        ZonedDateTime now = DateUtil.now(settings.getTimeZone());
+        ZonedDateTime nextUpdate = DateUtil.startOfNextDay(now);
 
         for (WidgetEntry entry : entries) {
-            DateTime eventUpdateTime = entry.getNextUpdateTime();
+            ZonedDateTime eventUpdateTime = entry.getNextUpdateTime();
             if (eventUpdateTime != null && eventUpdateTime.isBefore(nextUpdate)) {
                 nextUpdate = eventUpdateTime;
             }

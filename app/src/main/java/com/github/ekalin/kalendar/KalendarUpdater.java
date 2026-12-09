@@ -12,14 +12,12 @@ import android.database.ContentObserver;
 import android.net.Uri;
 import android.util.Log;
 import androidx.core.util.Supplier;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.birthday.BirthdayProvider;
 import com.github.ekalin.kalendar.calendar.CalendarEventProvider;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.task.TaskProvider;
 
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -86,7 +84,7 @@ public class KalendarUpdater extends BroadcastReceiver {
         context.unregisterReceiver(this);
     }
 
-    public static void scheduleNextUpdate(InstanceSettings settings, DateTime nextUpdate) {
+    public static void scheduleNextUpdate(InstanceSettings settings, ZonedDateTime nextUpdate) {
         Log.i(TAG, "Setting next update for id " + settings.getWidgetId() + " for " + nextUpdate);
 
         Intent intent = new Intent(settings.getContext(), KalendarUpdater.class);
@@ -100,7 +98,7 @@ public class KalendarUpdater extends BroadcastReceiver {
 
         AlarmManager am =
                 (AlarmManager) settings.getContext().getApplicationContext().getSystemService(Context.ALARM_SERVICE);
-        am.set(AlarmManager.RTC, nextUpdate.getMillis(), pendingIntent);
+        am.set(AlarmManager.RTC, nextUpdate.toInstant().toEpochMilli(), pendingIntent);
     }
 
     @SuppressLint("UnsafeProtectedBroadcastReceiver")

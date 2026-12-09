@@ -1,9 +1,10 @@
 package com.github.ekalin.kalendar.widget;
 
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.task.TaskEvent;
 import com.github.ekalin.kalendar.util.DateUtil;
+
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
 
 public class TaskEntry extends WidgetEntry {
     private TaskEvent event;
@@ -16,9 +17,9 @@ public class TaskEntry extends WidgetEntry {
         TaskEntry entry = new TaskEntry();
         entry.event = event;
 
-        DateTime now = DateUtil.now(event.getZone());
+        ZonedDateTime now = DateUtil.now(event.getZone());
         if (event.getStartDate().isBefore(now)) {
-            entry.setStartDate(now.withTimeAtStartOfDay());
+            entry.setStartDate(now.with(LocalTime.MIN));
         } else {
             entry.setStartDate(event.getStartDate());
         }
@@ -36,11 +37,11 @@ public class TaskEntry extends WidgetEntry {
 
     @Override
     public boolean isCurrent() {
-        return getStartDate().withTimeAtStartOfDay().equals(DateUtil.now(event.getZone()).withTimeAtStartOfDay());
+        return getStartDate().with(LocalTime.MIN).equals(DateUtil.now(event.getZone()).with(LocalTime.MIN));
     }
 
     @Override
-    protected DateTime getDateForSortingWithinDay() {
+    protected ZonedDateTime getDateForSortingWithinDay() {
         return event.getDueDate();
     }
 

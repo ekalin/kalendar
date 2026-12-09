@@ -1,10 +1,13 @@
 package com.github.ekalin.kalendar.widget;
 
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
+import com.github.ekalin.kalendar.task.TaskEvent;
 import org.junit.Test;
 
-import com.github.ekalin.kalendar.task.TaskEvent;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -12,20 +15,20 @@ public class TaskEntryTest {
     @Test
     public void startDateOfEntryIsTodayIfStartDateOfTaskIsInThePast() {
         TaskEvent task = new TaskEvent();
-        task.setZone(DateTimeZone.getDefault());
-        task.setDates(DateTime.now().minusDays(2).getMillis(), null);
+        task.setZone(ZoneId.systemDefault());
+        task.setDates(Instant.now().minus(2, ChronoUnit.DAYS).toEpochMilli(), null);
         TaskEntry taskEntry = TaskEntry.fromEvent(task);
 
-        assertThat(taskEntry.getStartDate()).isEqualTo(DateTime.now().withTimeAtStartOfDay());
+        assertThat(taskEntry.getStartDate()).isEqualTo(ZonedDateTime.now().with(LocalTime.MIN));
     }
 
     @Test
     public void startDateOfEntryIsStartDateOfTaskIfTaskIsNotInThePast() {
-        DateTime startDate = DateTime.now().plusHours(3);
+        ZonedDateTime startDate = ZonedDateTime.now().withNano(0).plusHours(3);
 
         TaskEvent task = new TaskEvent();
-        task.setZone(DateTimeZone.getDefault());
-        task.setDates(startDate.getMillis(), null);
+        task.setZone(ZoneId.systemDefault());
+        task.setDates(startDate.toInstant().toEpochMilli(), null);
         TaskEntry taskEntry = TaskEntry.fromEvent(task);
 
         assertThat(taskEntry.getStartDate()).isEqualTo(startDate);
@@ -34,8 +37,8 @@ public class TaskEntryTest {
     @Test
     public void isCurrent_forTodayTask_returnsTrue() {
         TaskEvent task = new TaskEvent();
-        task.setZone(DateTimeZone.getDefault());
-        task.setDates(DateTime.now().withTimeAtStartOfDay().plusHours(5).getMillis(), null);
+        task.setZone(ZoneId.systemDefault());
+        task.setDates(ZonedDateTime.now().with(LocalTime.MIN).plusHours(5).toInstant().toEpochMilli(), null);
         TaskEntry taskEntry = TaskEntry.fromEvent(task);
 
         assertThat(taskEntry.isCurrent()).isTrue();
@@ -44,8 +47,8 @@ public class TaskEntryTest {
     @Test
     public void isCurrent_forFutureTask_returnsFalse() {
         TaskEvent task = new TaskEvent();
-        task.setZone(DateTimeZone.getDefault());
-        task.setDates(DateTime.now().plusDays(2).getMillis(), null);
+        task.setZone(ZoneId.systemDefault());
+        task.setDates(Instant.now().plus(2, ChronoUnit.DAYS).toEpochMilli(), null);
         TaskEntry taskEntry = TaskEntry.fromEvent(task);
 
         assertThat(taskEntry.isCurrent()).isFalse();

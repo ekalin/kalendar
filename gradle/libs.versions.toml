@@ -3,7 +3,6 @@ androidGradlePlugin = "9.3.3"
 appCompat = "1.8.0"
 colorPicker = "1.1.0"
 coreRemoteViews = "1.1.0"
-jodaTime = "2.15.1"
 junit = "4.13.2"
 kotlin = "1.8.22"
 mockito = "5.25.0"
@@ -21,7 +20,6 @@ androidx-core-remoteviews = { group = "androidx.core", name = "core-remoteviews"
 androidx-preference = { group = "androidx.preference", name = "preference", version.ref = "preference" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "testCore" }
 jaredrummler-colorpicker = { group = "com.jaredrummler", name = "colorpicker", version.ref = "colorPicker" }
-joda-time = { group = "joda-time", name = "joda-time", version.ref = "jodaTime" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlin-bom = { group = "org.jetbrains.kotlin", name = "kotlin-bom", version.ref = "kotlin" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }

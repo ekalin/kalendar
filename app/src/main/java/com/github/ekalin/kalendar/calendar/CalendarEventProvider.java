@@ -15,9 +15,6 @@ import android.util.Log;
 import android.util.SparseArray;
 import androidx.annotation.NonNull;
 import androidx.core.util.Supplier;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.KalendarClickReceiver;
 import com.github.ekalin.kalendar.prefs.EventSource;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
@@ -27,6 +24,8 @@ import com.github.ekalin.kalendar.provider.QueryResultsStorage;
 import com.github.ekalin.kalendar.util.DateUtil;
 import com.github.ekalin.kalendar.util.PermissionsUtil;
 
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -63,10 +62,10 @@ public class CalendarEventProvider extends EventProvider {
             CalendarEvent otherEvent = eventIds.get(event.getEventId());
             if (otherEvent == null) {
                 eventIds.put(event.getEventId(), event);
-            } else if (Math.abs(event.getStartDate().getMillis() -
-                    DateUtil.now(zone).getMillis()) <
-                    Math.abs(otherEvent.getStartDate().getMillis() -
-                            DateUtil.now(zone).getMillis())) {
+            } else if (Math.abs(event.getStartDate().toInstant().toEpochMilli() -
+                    DateUtil.now(zone).toInstant().toEpochMilli()) <
+                    Math.abs(otherEvent.getStartDate().toInstant().toEpochMilli() -
+                            DateUtil.now(zone).toInstant().toEpochMilli())) {
                 toDelete.add(otherEvent);
                 eventIds.put(event.getEventId(), event);
             } else {
@@ -76,18 +75,18 @@ public class CalendarEventProvider extends EventProvider {
         eventList.removeAll(toDelete);
     }
 
-    public DateTime getEndOfTimeRange() {
+    public ZonedDateTime getEndOfTimeRange() {
         return mEndOfTimeRange;
     }
 
-    public DateTime getStartOfTimeRange() {
+    public ZonedDateTime getStartOfTimeRange() {
         return mStartOfTimeRange;
     }
 
     private List<CalendarEvent> getTimeFilteredEventList() {
         Uri.Builder builder = Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(builder, getStartOfTimeRangeForQuery(mStartOfTimeRange));
-        ContentUris.appendId(builder, mEndOfTimeRange.getMillis());
+        ContentUris.appendId(builder, mEndOfTimeRange.toInstant().toEpochMilli());
         List<CalendarEvent> eventList = queryList(builder.build(), getCalendarSelection());
         // Above filters are not exactly correct for AllDay events: for them that filter
         // time should be moved by a time zone... (i.e. by several hours)
@@ -103,12 +102,13 @@ public class CalendarEventProvider extends EventProvider {
         return eventList;
     }
 
-    private long getStartOfTimeRangeForQuery(DateTime startOfTimeRange) {
-        int offset = zone.getOffset(startOfTimeRange);
-        if (offset >= 0) {
-            return startOfTimeRange.getMillis();
+    private long getStartOfTimeRangeForQuery(ZonedDateTime startOfTimeRange) {
+        ZoneOffset currentOffset = zone.getRules().getOffset(startOfTimeRange.toInstant());
+        int offsetInMillis = currentOffset.getTotalSeconds() * 1000;
+        if (offsetInMillis >= 0) {
+            return startOfTimeRange.toInstant().toEpochMilli();
         } else {
-            return startOfTimeRange.getMillis() + offset;
+            return startOfTimeRange.toInstant().toEpochMilli() + offsetInMillis;
         }
     }
 

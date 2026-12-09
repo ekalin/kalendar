@@ -5,15 +5,6 @@ import android.database.MatrixCursor;
 import android.provider.CalendarContract;
 import android.provider.ContactsContract;
 import androidx.test.core.app.ApplicationProvider;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-import org.joda.time.format.DateTimeFormat;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
-import org.robolectric.RobolectricTestRunner;
-
 import com.github.ekalin.kalendar.prefs.AllSettings;
 import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
 import com.github.ekalin.kalendar.task.astridclone.AstridCloneTasksContract;
@@ -24,19 +15,25 @@ import com.github.ekalin.kalendar.widget.CalendarEntry;
 import com.github.ekalin.kalendar.widget.DayHeader;
 import com.github.ekalin.kalendar.widget.TaskEntry;
 import com.github.ekalin.kalendar.widget.WidgetEntry;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
 
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static com.google.common.truth.Truth.assertThat;
 
 @RunWith(RobolectricTestRunner.class)
 public class WidgetEntryFactory_IntegrationTest {
-    private static final String COLUMN_START_DATE = "EFFECTIVE_START_DATE";
-
     private final Context context = ApplicationProvider.getApplicationContext();
     private final int widgetId = 1;
-    private final DateTimeZone zone = DateTimeZone.UTC;
-    private final DateTime d0 = new DateTime(2019, 11, 10, 0, 0, zone);
+    private final ZoneId zone = ZoneOffset.UTC;
+    private final ZonedDateTime d0 = ZonedDateTime.of(2019, 11, 10, 0, 0, 0, 0, zone);
 
     private ContentProviderForTests calendarProvider;
     private ContentProviderForTests taskProvider;
@@ -102,7 +99,7 @@ public class WidgetEntryFactory_IntegrationTest {
                 ContactsContract.AUTHORITY);
 
         InstanceSettingsTestHelper settingsHelper = new InstanceSettingsTestHelper(context, widgetId);
-        settingsHelper.setLockedTimeZoneId(zone.getID());
+        settingsHelper.setLockedTimeZoneId(zone.getId());
         settingsHelper.setTaskSource("ASTRID_CLONE");
         settingsHelper.setEventsEnded(EndedSomeTimeAgo.YESTERDAY);
         settingsHelper.setShowBirthdays(true);
@@ -140,13 +137,14 @@ public class WidgetEntryFactory_IntegrationTest {
         calendarProvider.setQueryResult(cursor);
     }
 
-    private void addCalendarRow(MatrixCursor cursor, long id, String title, DateTime startTime, DateTime endTime,
+    private void addCalendarRow(MatrixCursor cursor, long id, String title,
+                                ZonedDateTime startTime, ZonedDateTime endTime,
                                 boolean allDay, String location) {
         cursor.newRow()
                 .add(CalendarContract.Instances.EVENT_ID, id)
                 .add(CalendarContract.Instances.TITLE, title)
-                .add(CalendarContract.Instances.BEGIN, startTime.getMillis())
-                .add(CalendarContract.Instances.END, endTime.getMillis())
+                .add(CalendarContract.Instances.BEGIN, startTime.toInstant().toEpochMilli())
+                .add(CalendarContract.Instances.END, endTime.toInstant().toEpochMilli())
                 .add(CalendarContract.Instances.ALL_DAY, allDay ? 1 : 0)
                 .add(CalendarContract.Instances.EVENT_LOCATION, location)
                 .add(CalendarContract.Instances.HAS_ALARM, 0)
@@ -169,12 +167,12 @@ public class WidgetEntryFactory_IntegrationTest {
         taskProvider.setQueryResult(cursor);
     }
 
-    private void addTaskRow(MatrixCursor cursor, long id, String title, DateTime startDate, DateTime dueDate) {
+    private void addTaskRow(MatrixCursor cursor, long id, String title, ZonedDateTime startDate, ZonedDateTime dueDate) {
         cursor.newRow()
                 .add(AstridCloneTasksContract.Tasks.COLUMN_ID, id)
                 .add(AstridCloneTasksContract.Tasks.COLUMN_TITLE, title)
-                .add(AstridCloneTasksContract.Tasks.COLUMN_START_DATE, startDate != null ? startDate.getMillis() : null)
-                .add(AstridCloneTasksContract.Tasks.COLUMN_DUE_DATE, dueDate != null ? dueDate.getMillis() : null)
+                .add(AstridCloneTasksContract.Tasks.COLUMN_START_DATE, startDate != null ? startDate.toInstant().toEpochMilli() : null)
+                .add(AstridCloneTasksContract.Tasks.COLUMN_DUE_DATE, dueDate != null ? dueDate.toInstant().toEpochMilli() : null)
                 .add(AstridCloneTasksContract.Tasks.COLUMN_COLOR_LOCAL, 0);
     }
 
@@ -192,8 +190,8 @@ public class WidgetEntryFactory_IntegrationTest {
         birthdaysProvider.setQueryResult(matrixCursor);
     }
 
-    private void addBirthdayRow(MatrixCursor cursor, long id, String name, DateTime date) {
-        String dateStr = DateTimeFormat.forPattern("yyyy-MM-dd").print(date);
+    private void addBirthdayRow(MatrixCursor cursor, long id, String name, ZonedDateTime date) {
+        String dateStr = date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
         cursor.newRow()
                 .add(ContactsContract.CommonDataKinds.Event._ID, id)
@@ -236,7 +234,7 @@ public class WidgetEntryFactory_IntegrationTest {
         assertThat(entries).hasSize(event);
     }
 
-    private void checkDayHeader(WidgetEntry entry, DateTime day) {
+    private void checkDayHeader(WidgetEntry entry, ZonedDateTime day) {
         assertThat(entry).isInstanceOf(DayHeader.class);
         assertThat(entry.getStartDate()).isEqualTo(day);
     }

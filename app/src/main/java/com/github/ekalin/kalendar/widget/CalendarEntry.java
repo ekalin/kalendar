@@ -2,13 +2,12 @@ package com.github.ekalin.kalendar.widget;
 
 import android.text.TextUtils;
 import android.text.format.DateUtils;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.R;
 import com.github.ekalin.kalendar.calendar.CalendarEvent;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.util.DateUtil;
+
+import java.time.ZonedDateTime;
 
 public class CalendarEntry extends WidgetEntry {
     private static final String SPACE_ARROW = " →";
@@ -16,7 +15,7 @@ public class CalendarEntry extends WidgetEntry {
     private static final String EMPTY_STRING = "";
     static final String SPACE_DASH_SPACE = " - ";
 
-    private DateTime endDate;
+    private ZonedDateTime endDate;
     private boolean allDay;
     private CalendarEvent event;
 
@@ -24,10 +23,10 @@ public class CalendarEntry extends WidgetEntry {
         super(40);
     }
 
-    public static CalendarEntry fromEvent(CalendarEvent event, DateTime entryDate) {
+    public static CalendarEntry fromEvent(CalendarEvent event, ZonedDateTime entryDate) {
         CalendarEntry entry = new CalendarEntry();
         entry.setStartDate(entryDate);
-        DateTime defaultEndDate = DateUtil.startOfNextDay(entryDate);
+        ZonedDateTime defaultEndDate = DateUtil.startOfNextDay(entryDate);
         if (event.getEndDate().isBefore(defaultEndDate)) {
             entry.setEndDate(event.getEndDate());
         } else {
@@ -47,17 +46,17 @@ public class CalendarEntry extends WidgetEntry {
         return title;
     }
 
-    public DateTime getEndDate() {
+    public ZonedDateTime getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(DateTime endDate) {
+    public void setEndDate(ZonedDateTime endDate) {
         this.endDate = endDate;
     }
 
     @Override
-    public DateTime getNextUpdateTime() {
-        DateTime now = DateUtil.now(event.getZone());
+    public ZonedDateTime getNextUpdateTime() {
+        ZonedDateTime now = DateUtil.now(event.getZone());
         if (getStartDate().isAfter(now)) {
             return getStartDate();
         } else if (getEndDate().isAfter(now)) {
@@ -118,7 +117,7 @@ public class CalendarEntry extends WidgetEntry {
 
     private String createTimeSpanString() {
         if (isAllDay() && !getSettings().getFillAllDayEvents()) {
-            DateTime dateTime = getEvent().getEndDate().minusDays(1);
+            ZonedDateTime dateTime = getEvent().getEndDate().minusDays(1);
             if (isEndOfMultiDayEvent()) {
                 return "";
             } else {
@@ -160,7 +159,7 @@ public class CalendarEntry extends WidgetEntry {
         return startStr + separator + endStr;
     }
 
-    private String createTimeString(DateTime time) {
+    private String createTimeString(ZonedDateTime time) {
         return DateUtil.formatDateTime(getSettings(), time, DateUtils.FORMAT_SHOW_TIME);
     }
 
@@ -174,7 +173,7 @@ public class CalendarEntry extends WidgetEntry {
 
     @Override
     public boolean isCurrent() {
-        DateTime now = DateUtil.now(event.getZone());
+        ZonedDateTime now = DateUtil.now(event.getZone());
         return getStartDate().isBefore(now) && getEndDate().isAfter(now);
     }
 

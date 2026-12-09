@@ -2,9 +2,6 @@ package com.github.ekalin.kalendar.task;
 
 import android.content.Context;
 import android.content.Intent;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.prefs.EventSource;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.prefs.PermissionRequester;
@@ -12,6 +9,8 @@ import com.github.ekalin.kalendar.provider.EventProvider;
 import com.github.ekalin.kalendar.util.DateUtil;
 import com.github.ekalin.kalendar.util.PackageManagerUtil;
 
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +18,7 @@ import java.util.Optional;
 public abstract class AbstractTaskProvider extends EventProvider {
     protected static final String COLUMN_EFFECTIVE_START_DATE = "EFFECTIVE_START_DATE";
 
-    protected DateTime now;
+    protected ZonedDateTime now;
 
     public AbstractTaskProvider(Context context, int widgetId, InstanceSettings settings) {
         super(context, widgetId, settings);
@@ -29,7 +28,7 @@ public abstract class AbstractTaskProvider extends EventProvider {
     protected void initialiseParameters() {
         super.initialiseParameters();
         // Move endOfTime to end of day to include all tasks in the last day of range
-        mEndOfTimeRange = mEndOfTimeRange.millisOfDay().withMaximumValue();
+        mEndOfTimeRange = mEndOfTimeRange.with(LocalTime.MAX);
 
         now = DateUtil.now(zone);
     }

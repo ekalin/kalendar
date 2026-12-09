@@ -5,9 +5,14 @@ import android.database.MatrixCursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
 import androidx.test.core.app.ApplicationProvider;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
+import com.github.ekalin.kalendar.EndedSomeTimeAgo;
+import com.github.ekalin.kalendar.KalendarUpdater;
+import com.github.ekalin.kalendar.prefs.AllSettings;
+import com.github.ekalin.kalendar.prefs.EventSource;
+import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
+import com.github.ekalin.kalendar.testutil.ContentProviderForTests;
+import com.github.ekalin.kalendar.util.DateUtil;
+import com.google.common.truth.Correspondence;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,14 +21,9 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.util.ReflectionHelpers;
 
-import com.github.ekalin.kalendar.EndedSomeTimeAgo;
-import com.github.ekalin.kalendar.KalendarUpdater;
-import com.github.ekalin.kalendar.prefs.AllSettings;
-import com.github.ekalin.kalendar.prefs.EventSource;
-import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
-import com.github.ekalin.kalendar.testutil.ContentProviderForTests;
-import com.github.ekalin.kalendar.util.DateUtil;
-
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -31,8 +31,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
-
-import com.google.common.truth.Correspondence;
 
 import static com.github.ekalin.kalendar.testutil.DateAssert.assertDatesWithTolerance;
 import static com.google.common.truth.Truth.assertThat;
@@ -76,8 +74,8 @@ public class CalendarEventProviderTest {
     }
 
     private void setupEvents_forSearchRange() {
-        DateTime start = DateTime.now();
-        DateTime end = start.plusDays(daysRange);
+        ZonedDateTime start = ZonedDateTime.now();
+        ZonedDateTime end = start.plusDays(daysRange);
 
         MatrixCursor cursor = createCalendarCursor();
         addCalendarRow(cursor, start.minusHours(2), start.minusHours(1), "Before start");
@@ -91,7 +89,7 @@ public class CalendarEventProviderTest {
 
     @Test
     public void getEvents_shouldConsiderEndedSomeTimeAgoSetting() {
-        DateTime now = new DateTime(2019, 11, 9, 15, 0, 0, DateTimeZone.getDefault());
+        ZonedDateTime now = ZonedDateTime.of(2019, 11, 9, 15, 0, 0, 0, ZoneId.systemDefault());
         DateUtil.setNow(now);
         new InstanceSettingsTestHelper(context, 1).setEventsEnded(EndedSomeTimeAgo.FOUR_HOURS);
 
@@ -103,19 +101,19 @@ public class CalendarEventProviderTest {
 
     @Test
     public void getEvents_shouldConsiderEventRangeSetting_forToday() {
-        DateTime now = new DateTime(2019, 11, 9, 15, 0, 0, DateTimeZone.getDefault());
+        ZonedDateTime now = ZonedDateTime.of(2019, 11, 9, 15, 0, 0, 0, ZoneId.systemDefault());
         DateUtil.setNow(now);
         new InstanceSettingsTestHelper(context, 1).setEventRage(0);
 
         calendarProvider.getEvents();
-        assertDatesWithTolerance(calendarProvider.getEndOfTimeRange(), now.withTimeAtStartOfDay().plusDays(1));
+        assertDatesWithTolerance(calendarProvider.getEndOfTimeRange(), now.with(LocalTime.MIN).plusDays(1));
 
         DateUtil.setNow(null);
     }
 
     @Test
     public void getEvents_shouldConsiderEventRangeSetting_for14Days() {
-        DateTime now = new DateTime(2019, 11, 9, 15, 0, 0, DateTimeZone.getDefault());
+        ZonedDateTime now = ZonedDateTime.of(2019, 11, 9, 15, 0, 0, 0, ZoneId.systemDefault());
         DateUtil.setNow(now);
         new InstanceSettingsTestHelper(context, 1).setEventRage(14);
 
@@ -130,10 +128,10 @@ public class CalendarEventProviderTest {
         AllSettings.instanceFromId(context, 1).setLockedTimeZoneId("-04:00");
 
         calendarProvider.getEvents();
-        DateTime startOfTimeRange = calendarProvider.getStartOfTimeRange();
+        ZonedDateTime startOfTimeRange = calendarProvider.getStartOfTimeRange();
         Uri queryUri = contentProvider.getLastQueryUri();
 
-        long expectedStartInQuery = startOfTimeRange.minusHours(4).getMillis();
+        long expectedStartInQuery = startOfTimeRange.minusHours(4).toInstant().toEpochMilli();
         assertThat(queryUri.toString()).contains("when/" + expectedStartInQuery + '/');
     }
 
@@ -142,10 +140,10 @@ public class CalendarEventProviderTest {
         AllSettings.instanceFromId(context, 1).setLockedTimeZoneId("+02:00");
 
         calendarProvider.getEvents();
-        DateTime startOfTimeRange = calendarProvider.getStartOfTimeRange();
+        ZonedDateTime startOfTimeRange = calendarProvider.getStartOfTimeRange();
         Uri queryUri = contentProvider.getLastQueryUri();
 
-        long expectedStartInQuery = startOfTimeRange.getMillis();
+        long expectedStartInQuery = startOfTimeRange.toInstant().toEpochMilli();
         assertThat(queryUri.toString()).contains("when/" + expectedStartInQuery + '/');
     }
 
@@ -172,7 +170,7 @@ public class CalendarEventProviderTest {
     private void setupEvents_forRecurringInstances() {
         MatrixCursor cursor = createCalendarCursor();
 
-        DateTime date = DateTime.now().withTimeAtStartOfDay().plusHours(10);
+        ZonedDateTime date = ZonedDateTime.now().with(LocalTime.MIN).plusHours(10);
         for (int ind = 0; ind < 15; ind++) {
             date = date.plusDays(1);
             addCalendarRow(cursor, date, date.plusHours(9), "Work each day");
@@ -194,12 +192,12 @@ public class CalendarEventProviderTest {
         });
     }
 
-    private void addCalendarRow(MatrixCursor cursor, DateTime start, DateTime end, String title) {
+    private void addCalendarRow(MatrixCursor cursor, ZonedDateTime start, ZonedDateTime end, String title) {
         cursor.newRow()
                 .add(CalendarContract.Instances.EVENT_ID, 1)
                 .add(CalendarContract.Instances.TITLE, title)
-                .add(CalendarContract.Instances.BEGIN, start.getMillis())
-                .add(CalendarContract.Instances.END, end.getMillis())
+                .add(CalendarContract.Instances.BEGIN, start.toInstant().toEpochMilli())
+                .add(CalendarContract.Instances.END, end.toInstant().toEpochMilli())
                 .add(CalendarContract.Instances.ALL_DAY, 0)
                 .add(CalendarContract.Instances.EVENT_LOCATION, null)
                 .add(CalendarContract.Instances.HAS_ALARM, 0)

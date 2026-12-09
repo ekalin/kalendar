@@ -1,7 +1,7 @@
 package com.github.ekalin.kalendar.birthday;
 
-import org.joda.time.DateTimeZone;
-import org.joda.time.LocalDate;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class BirthdayEvent {
     private long id;
@@ -9,7 +9,7 @@ public class BirthdayEvent {
     private String title;
     private LocalDate date;
     private int color;
-    private DateTimeZone zone;
+    private ZoneId zone;
 
     public long getId() {
         return id;
@@ -51,11 +51,11 @@ public class BirthdayEvent {
         this.color = color;
     }
 
-    public DateTimeZone getZone() {
+    public ZoneId getZone() {
         return zone;
     }
 
-    public void setZone(DateTimeZone zone) {
+    public void setZone(ZoneId zone) {
         this.zone = zone;
     }
 

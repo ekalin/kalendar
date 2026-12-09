@@ -3,8 +3,9 @@ package com.github.ekalin.kalendar.widget;
 import android.content.Context;
 import android.text.format.DateUtils;
 import android.text.format.DateUtilsMock;
-
-import org.joda.time.DateTime;
+import com.github.ekalin.kalendar.calendar.CalendarEvent;
+import com.github.ekalin.kalendar.prefs.InstanceSettings;
+import com.github.ekalin.kalendar.util.DateUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -15,9 +16,9 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 import org.mockito.quality.Strictness;
 
-import com.github.ekalin.kalendar.calendar.CalendarEvent;
-import com.github.ekalin.kalendar.prefs.InstanceSettings;
-import com.github.ekalin.kalendar.util.DateUtil;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.Mockito.when;
@@ -35,11 +36,11 @@ public class CalendarEntry_StringsTest {
 
     @Before
     public void setup() {
-        DateTime now = new DateTime(2019, 8, 10, 12, 0);
+        ZonedDateTime now = ZonedDateTime.of(2019, 8, 10, 12, 0, 0, 0, ZoneId.systemDefault());
         DateUtil.setNow(now);
 
-        final DateTime startTime = now.plusHours(1);
-        final DateTime endTime = now.plusHours(2);
+        final ZonedDateTime startTime = now.plusHours(1);
+        final ZonedDateTime endTime = now.plusHours(2);
 
         Mockito.lenient().when(event.getStartDate()).thenReturn(startTime);
         Mockito.lenient().when(event.getEndDate()).thenReturn(endTime);
@@ -48,17 +49,17 @@ public class CalendarEntry_StringsTest {
         Mockito.lenient().when(settings.getContext()).thenReturn(context);
 
         Mockito.lenient().when(DateUtilsMock.INSTANCE.formatDateTime(context,
-                startTime.getMillis(), DateUtils.FORMAT_SHOW_TIME))
+                        startTime.toInstant().toEpochMilli(), DateUtils.FORMAT_SHOW_TIME))
                 .thenReturn("[Start]");
         Mockito.lenient().when(DateUtilsMock.INSTANCE.formatDateTime(context,
-                endTime.getMillis(), DateUtils.FORMAT_SHOW_TIME))
+                        endTime.toInstant().toEpochMilli(), DateUtils.FORMAT_SHOW_TIME))
                 .thenReturn("[End]");
     }
 
     @Test
     public void getEventTimeString_spanningOneFullDay_returnsEmpty() {
-        final DateTime start = DateTime.now();
-        final DateTime end = start.plusDays(1);
+        final ZonedDateTime start = ZonedDateTime.now();
+        final ZonedDateTime end = start.plusDays(1);
 
         when(event.getStartDate()).thenReturn(start);
         when(event.getEndDate()).thenReturn(end);
@@ -102,7 +103,7 @@ public class CalendarEntry_StringsTest {
 
         when(event.isPartOfMultiDayEvent()).thenReturn(true);
         CalendarEntry entry = CalendarEntry.fromEvent(event, event.getStartDate());
-        entry.setEndDate(entry.getEndDate().withTimeAtStartOfDay());
+        entry.setEndDate(entry.getEndDate().with(LocalTime.MIN));
 
         assertThat(entry.getEventTimeString()).isEqualTo("[Start] →");
     }
@@ -113,14 +114,14 @@ public class CalendarEntry_StringsTest {
 
         when(event.isPartOfMultiDayEvent()).thenReturn(true);
         CalendarEntry entry = CalendarEntry.fromEvent(event, event.getStartDate());
-        entry.setStartDate(entry.getStartDate().withTimeAtStartOfDay().plusDays(1));
+        entry.setStartDate(entry.getStartDate().with(LocalTime.MIN).plusDays(1));
 
         assertThat(entry.getEventTimeString()).isEqualTo("→ [End]");
     }
 
     @Test
     public void getEventTimeString_forMultiDayAllDayEvent_returnsArrowAndEndDate() {
-        when(DateUtilsMock.INSTANCE.formatDateTime(context, event.getEndDate().minusDays(1).getMillis(),
+        when(DateUtilsMock.INSTANCE.formatDateTime(context, event.getEndDate().minusDays(1).toInstant().toEpochMilli(),
                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_WEEKDAY))
                 .thenReturn("[EndDay]");
 
@@ -139,7 +140,7 @@ public class CalendarEntry_StringsTest {
         when(event.isAllDay()).thenReturn(true);
         when(event.isPartOfMultiDayEvent()).thenReturn(true);
         CalendarEntry entry = CalendarEntry.fromEvent(event, event.getStartDate());
-        entry.setEndDate(event.getEndDate().plusDays(1).withTimeAtStartOfDay());
+        entry.setEndDate(event.getEndDate().plusDays(1).with(LocalTime.MIN));
 
         assertThat(entry.getEventTimeString()).isEmpty();
     }

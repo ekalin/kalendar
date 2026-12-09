@@ -4,10 +4,6 @@ import android.content.Context;
 import android.util.Log;
 import android.widget.RemoteViews;
 import androidx.core.widget.RemoteViewsCompat;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-
 import com.github.ekalin.kalendar.birthday.BirthdayVisualizer;
 import com.github.ekalin.kalendar.calendar.CalendarEventVisualizer;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
@@ -18,6 +14,10 @@ import com.github.ekalin.kalendar.widget.DayHeaderVisualizer;
 import com.github.ekalin.kalendar.widget.WidgetEntry;
 import com.github.ekalin.kalendar.widget.WidgetEntryVisualizer;
 
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -51,11 +51,11 @@ public class WidgetEntryFactory {
     private List<WidgetEntry> addDayHeaders(List<WidgetEntry> listIn) {
         List<WidgetEntry> listOut = new ArrayList<>();
         if (!listIn.isEmpty()) {
-            DateTimeZone zone = settings.getTimeZone();
+            ZoneId zone = settings.getTimeZone();
             boolean showDaysWithoutEvents = settings.getShowDaysWithoutEvents();
-            DayHeader curDayBucket = new DayHeader(new DateTime(0, zone), zone);
+            DayHeader curDayBucket = new DayHeader(ZonedDateTime.ofInstant(Instant.ofEpochMilli(0), zone), zone);
             for (WidgetEntry entry : listIn) {
-                DateTime nextStartOfDay = entry.getStartDay();
+                ZonedDateTime nextStartOfDay = entry.getStartDay();
                 if (!nextStartOfDay.isEqual(curDayBucket.getStartDay())) {
                     if (showDaysWithoutEvents) {
                         addEmptyDayHeadersBetweenTwoDays(listOut, curDayBucket.getStartDay(), nextStartOfDay, zone);
@@ -69,10 +69,10 @@ public class WidgetEntryFactory {
         return listOut;
     }
 
-    private void addEmptyDayHeadersBetweenTwoDays(List<WidgetEntry> entries, DateTime fromDayExclusive,
-                                                  DateTime toDayExclusive, DateTimeZone zone) {
-        DateTime emptyDay = fromDayExclusive.plusDays(1);
-        DateTime today = DateUtil.now(settings.getTimeZone()).withTimeAtStartOfDay();
+    private void addEmptyDayHeadersBetweenTwoDays(List<WidgetEntry> entries, ZonedDateTime fromDayExclusive,
+                                                  ZonedDateTime toDayExclusive, ZoneId zone) {
+        ZonedDateTime emptyDay = fromDayExclusive.plusDays(1);
+        ZonedDateTime today = DateUtil.now(settings.getTimeZone()).with(LocalTime.MIN);
         if (emptyDay.isBefore(today)) {
             emptyDay = today;
         }
