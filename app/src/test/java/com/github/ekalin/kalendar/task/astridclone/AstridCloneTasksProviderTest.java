@@ -172,10 +172,10 @@ public class AstridCloneTasksProviderTest {
                 AstridCloneTasksContract.TaskLists.COLUMN_COLOR,});
         for (EventSource taskList : createLocalTaskListsSources()) {
             matrixCursor.newRow()
-                    .add(AstridCloneTasksContract.TaskLists.COLUMN_ID, taskList.getId())
-                    .add(AstridCloneTasksContract.TaskLists.COLUMN_NAME, taskList.getTitle())
-                    .add(AstridCloneTasksContract.TaskLists.COLUMN_ACCOUNT_NAME, taskList.getSummary())
-                    .add(AstridCloneTasksContract.TaskLists.COLUMN_COLOR, taskList.getColor());
+                    .add(AstridCloneTasksContract.TaskLists.COLUMN_ID, taskList.id())
+                    .add(AstridCloneTasksContract.TaskLists.COLUMN_NAME, taskList.title())
+                    .add(AstridCloneTasksContract.TaskLists.COLUMN_ACCOUNT_NAME, taskList.summary())
+                    .add(AstridCloneTasksContract.TaskLists.COLUMN_COLOR, taskList.color());
         }
         contentProvider.setQueryResult(AstridCloneTasksContract.TaskLists.PROVIDER_URI, matrixCursor);
     }
@@ -188,10 +188,10 @@ public class AstridCloneTasksProviderTest {
                 AstridCloneTasksContract.GoogleTaskLists.COLUMN_COLOR,});
         for (EventSource taskList : createGoogleTaskListsSources()) {
             matrixCursor.newRow()
-                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_ID, taskList.getId())
-                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_NAME, taskList.getTitle())
-                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_ACCOUNT_NAME, taskList.getSummary())
-                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_COLOR, taskList.getColor());
+                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_ID, taskList.id())
+                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_NAME, taskList.title())
+                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_ACCOUNT_NAME, taskList.summary())
+                    .add(AstridCloneTasksContract.GoogleTaskLists.COLUMN_COLOR, taskList.color());
         }
         contentProvider.setQueryResult(AstridCloneTasksContract.GoogleTaskLists.PROVIDER_URI, matrixCursor);
     }
@@ -212,9 +212,9 @@ public class AstridCloneTasksProviderTest {
 
     private Collection<EventSource> expectedTaskLists() {
         Stream<EventSource> localLists = createLocalTaskListsSources().stream()
-                .map(local -> new EventSource("L" + local.getId(), local.getTitle(), local.getSummary(), local.getColor()));
+                .map(local -> new EventSource("L" + local.id(), local.title(), local.summary(), local.color()));
         Stream<EventSource> googleLists = createGoogleTaskListsSources().stream()
-                .map(local -> new EventSource("G" + local.getId(), local.getTitle(), local.getSummary(), local.getColor()));
+                .map(local -> new EventSource("G" + local.id(), local.title(), local.summary(), local.color()));
         return Stream.concat(localLists, googleLists)
                 .collect(Collectors.toList());
     }

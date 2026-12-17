@@ -96,15 +96,6 @@ public class BirthdayProviderTest {
         return Lists.newArrayList(c1, c2, c3, c4, c5, c6, c7);
     }
 
-    private static class MockContact {
-        public final long id;
-        public final String name;
-        public final String birthday;
-
-        public MockContact(long id, String name, String birthday) {
-            this.id = id;
-            this.name = name;
-            this.birthday = birthday;
-        }
+    private record MockContact(long id, String name, String birthday) {
     }
 }

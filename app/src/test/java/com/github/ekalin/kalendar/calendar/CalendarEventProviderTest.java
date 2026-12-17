@@ -249,10 +249,10 @@ public class CalendarEventProviderTest {
                 CalendarContract.Calendars.ACCOUNT_NAME});
         for (EventSource source : createEventSources()) {
             matrixCursor.newRow()
-                    .add(CalendarContract.Calendars._ID, source.getId())
-                    .add(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, source.getTitle())
-                    .add(CalendarContract.Calendars.CALENDAR_COLOR, source.getColor())
-                    .add(CalendarContract.Calendars.ACCOUNT_NAME, source.getSummary());
+                    .add(CalendarContract.Calendars._ID, source.id())
+                    .add(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, source.title())
+                    .add(CalendarContract.Calendars.CALENDAR_COLOR, source.color())
+                    .add(CalendarContract.Calendars.ACCOUNT_NAME, source.summary());
         }
         contentProvider.setQueryResult(CalendarContract.Calendars.CONTENT_URI, matrixCursor);
     }

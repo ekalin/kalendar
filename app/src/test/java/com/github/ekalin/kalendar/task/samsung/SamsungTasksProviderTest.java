@@ -135,9 +135,9 @@ public class SamsungTasksProviderTest {
                 SamsungTasksContract.TaskLists.COLUMN_COLOR});
         for (EventSource taskList : createTaskListsSources()) {
             matrixCursor.newRow()
-                    .add(SamsungTasksContract.TaskLists.COLUMN_ID, taskList.getId())
-                    .add(SamsungTasksContract.TaskLists.COLUMN_NAME, taskList.getSummary())
-                    .add(SamsungTasksContract.TaskLists.COLUMN_COLOR, taskList.getColor());
+                    .add(SamsungTasksContract.TaskLists.COLUMN_ID, taskList.id())
+                    .add(SamsungTasksContract.TaskLists.COLUMN_NAME, taskList.summary())
+                    .add(SamsungTasksContract.TaskLists.COLUMN_COLOR, taskList.color());
         }
         contentProvider.setQueryResult(SamsungTasksContract.TaskLists.PROVIDER_URI, matrixCursor);
     }

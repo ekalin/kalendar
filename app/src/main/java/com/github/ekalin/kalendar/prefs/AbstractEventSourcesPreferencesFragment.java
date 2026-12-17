@@ -6,7 +6,6 @@ import android.os.Bundle;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
-
 import com.github.ekalin.kalendar.R;
 
 import java.util.Collection;
@@ -34,10 +33,10 @@ abstract class AbstractEventSourcesPreferencesFragment extends KalendarPreferenc
         Collection<EventSource> availableSources = fetchAvailableSources();
         for (EventSource source : availableSources) {
             CheckBoxPreference checkboxPref = new CheckBoxPreference(getActivity());
-            checkboxPref.setTitle(source.getTitle());
-            checkboxPref.setSummary(source.getSummary());
-            checkboxPref.setIcon(createDrawable(source.getColor()));
-            String sourceId = source.getId();
+            checkboxPref.setTitle(source.title());
+            checkboxPref.setSummary(source.summary());
+            checkboxPref.setIcon(createDrawable(source.color()));
+            String sourceId = source.id();
             checkboxPref.getExtras().putString(SOURCE_ID, sourceId);
             checkboxPref.setChecked(activeCalendars.isEmpty()
                     || activeCalendars.contains(sourceId));
