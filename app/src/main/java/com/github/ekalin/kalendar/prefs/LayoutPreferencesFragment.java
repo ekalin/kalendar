@@ -3,13 +3,13 @@ package com.github.ekalin.kalendar.prefs;
 import android.os.Bundle;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.Preference;
-
-import org.joda.time.DateTimeZone;
-
-import java.util.TimeZone;
-
 import com.github.ekalin.kalendar.R;
 import com.github.ekalin.kalendar.util.DateUtil;
+
+import java.time.ZoneId;
+import java.time.format.TextStyle;
+import java.util.Locale;
+import java.util.TimeZone;
 
 public class LayoutPreferencesFragment extends KalendarPreferenceFragment {
     private static final String PREF_LOCK_TIME_ZONE = "lockTimeZone";
@@ -57,11 +57,13 @@ public class LayoutPreferencesFragment extends KalendarPreferenceFragment {
             if (setAlso && preference.isChecked() != isChecked) {
                 preference.setChecked(isChecked);
             }
-            DateTimeZone timeZone = DateTimeZone.forID(DateUtil.validatedTimeZoneId(isChecked ?
-                    instanceSettings.getLockedTimeZoneId() : TimeZone.getDefault().getID()));
+            ZoneId timeZone = instanceSettings.isTimeZoneLocked()
+                    ? DateUtil.validatedTimeZoneId(instanceSettings.getLockedTimeZoneId())
+                    : ZoneId.systemDefault();
+            String zoneName = timeZone.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault());
             preference.setSummary(String.format(
                     getText(isChecked ? R.string.lock_time_zone_on_desc : R.string.lock_time_zone_off_desc).toString(),
-                    timeZone.getName(DateUtil.now(timeZone).getMillis()))
+                    zoneName)
             );
         }
     }

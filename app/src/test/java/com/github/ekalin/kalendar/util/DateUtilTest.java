@@ -3,10 +3,8 @@ package com.github.ekalin.kalendar.util;
 import android.content.Context;
 import android.text.format.DateUtils;
 import android.text.format.DateUtilsMock;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-import org.joda.time.LocalDate;
+import com.github.ekalin.kalendar.EndedSomeTimeAgo;
+import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -17,10 +15,12 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 import org.mockito.quality.Strictness;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.Formatter;
-
-import com.github.ekalin.kalendar.EndedSomeTimeAgo;
-import com.github.ekalin.kalendar.prefs.InstanceSettings;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,12 +56,12 @@ public class DateUtilTest {
 
         when(DateUtilsMock.INSTANCE.formatDateTime(any(Context.class), anyLong(), anyInt())).thenReturn("[DT]");
 
-        DateTime testDate = DateTime.now();
+        ZonedDateTime testDate = ZonedDateTime.now();
         int flags = DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_SHOW_DATE;
         String result = DateUtil.formatDateTime(settings, testDate, flags);
 
         assertThat(result).isEqualTo("[DT]");
-        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.getMillis(), flags);
+        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.toInstant().toEpochMilli(), flags);
     }
 
     @Test
@@ -73,13 +73,13 @@ public class DateUtilTest {
         when(DateUtilsMock.INSTANCE.formatDateRange(any(Context.class), any(Formatter.class), anyLong(),
                 anyLong(), anyInt(), anyString())).thenReturn(returnedFormatter);
 
-        DateTime testDate = DateTime.now();
+        ZonedDateTime testDate = ZonedDateTime.now();
         int flags = DateUtils.FORMAT_ABBREV_ALL | DateUtils.FORMAT_SHOW_DATE;
         String result = DateUtil.formatDateTime(settings, testDate, flags);
 
         assertThat(result).isEqualTo(returnedFormatter.toString());
         verify(DateUtilsMock.INSTANCE).formatDateRange(eq(context), any(Formatter.class),
-                eq(testDate.getMillis()), eq(testDate.getMillis()), eq(flags), eq("TZ"));
+                eq(testDate.toInstant().toEpochMilli()), eq(testDate.toInstant().toEpochMilli()), eq(flags), eq("TZ"));
     }
 
     @Test
@@ -89,11 +89,11 @@ public class DateUtilTest {
 
         when(DateUtilsMock.INSTANCE.formatDateTime(any(Context.class), anyLong(), anyInt())).thenReturn("[DT]");
 
-        DateTime testDate = DateTime.now().plusHours(2);
+        ZonedDateTime testDate = ZonedDateTime.now().plusHours(2);
         String dayHeaderTitle = DateUtil.createDayHeaderTitle(settings, testDate);
 
         assertThat(dayHeaderTitle).isEqualTo("[DT]");
-        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.getMillis(),
+        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.toInstant().toEpochMilli(),
                 DateUtils.FORMAT_ABBREV_ALL | DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_WEEKDAY);
     }
 
@@ -103,11 +103,11 @@ public class DateUtilTest {
 
         when(DateUtilsMock.INSTANCE.formatDateTime(any(Context.class), anyLong(), anyInt())).thenReturn("[DT]");
 
-        DateTime testDate = DateTime.now().plusDays(5);
+        ZonedDateTime testDate = ZonedDateTime.now().plusDays(5);
         String dayHeaderTitle = DateUtil.createDayHeaderTitle(settings, testDate);
 
         assertThat(dayHeaderTitle).isEqualTo("[DT]");
-        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.getMillis(),
+        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.toInstant().toEpochMilli(),
                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_WEEKDAY);
     }
 
@@ -118,11 +118,11 @@ public class DateUtilTest {
         when(context.getString(anyInt())).thenReturn("Tomorrow");
         when(DateUtilsMock.INSTANCE.formatDateTime(any(Context.class), anyLong(), anyInt())).thenReturn("[DT]");
 
-        DateTime testDate = DateTime.now().plusDays(1).withTimeAtStartOfDay().plusHours(13);
+        ZonedDateTime testDate = ZonedDateTime.now().plusDays(1).with(LocalTime.MIN).plusHours(13);
         String dayHeaderTitle = DateUtil.createDayHeaderTitle(settings, testDate);
 
         assertThat(dayHeaderTitle).isEqualTo("Tomorrow, [DT]");
-        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.getMillis(), DateUtils.FORMAT_SHOW_DATE);
+        verify(DateUtilsMock.INSTANCE).formatDateTime(context, testDate.toInstant().toEpochMilli(), DateUtils.FORMAT_SHOW_DATE);
     }
 
     @Test
@@ -131,7 +131,7 @@ public class DateUtilTest {
 
         when(context.getString(anyInt())).thenReturn("Today");
 
-        DateTime testDate = DateTime.now().withTimeAtStartOfDay().plusHours(2);
+        ZonedDateTime testDate = ZonedDateTime.now().with(LocalTime.MIN).plusHours(2);
         String dayHeaderTitle = DateUtil.createDayHeaderTitle(settings, testDate);
 
         assertThat(dayHeaderTitle).isEqualTo("Today");
@@ -143,7 +143,7 @@ public class DateUtilTest {
 
         LocalDate result = DateUtil.parseContactDate(dateOnly);
 
-        assertThat(result).isEqualTo(new LocalDate(1995, 10, 4));
+        assertThat(result).isEqualTo(LocalDate.of(1995, 10, 4));
     }
 
     @Test
@@ -152,7 +152,7 @@ public class DateUtilTest {
 
         LocalDate result = DateUtil.parseContactDate(dateOnly);
 
-        assertThat(result).isEqualTo(new LocalDate(1995, 10, 4));
+        assertThat(result).isEqualTo(LocalDate.of(1995, 10, 4));
     }
 
     @Test
@@ -161,15 +161,15 @@ public class DateUtilTest {
 
         LocalDate result = DateUtil.parseContactDate(dateOnly);
 
-        assertThat(result).isEqualTo(new LocalDate(2000, 10, 4));
+        assertThat(result).isEqualTo(LocalDate.of(2000, 10, 4));
     }
 
     @Test
     public void birthDateToDisplayedBirthday_setsYearToCurrentYear() {
-        DateUtil.setNow(new DateTime(2020, 10, 4, 12, 50));
-        when(settings.getTimeZone()).thenReturn(DateTimeZone.UTC);
+        DateUtil.setNow(ZonedDateTime.of(2020, 10, 4, 12, 50, 0, 0, ZoneId.systemDefault()));
+        when(settings.getTimeZone()).thenReturn(ZoneOffset.UTC);
 
-        LocalDate birthDate = new LocalDate(1995, 11, 15);
+        LocalDate birthDate = LocalDate.of(1995, 11, 15);
 
         LocalDate result = DateUtil.birthDateToDisplayedBirthday(birthDate, settings);
 
@@ -178,11 +178,11 @@ public class DateUtilTest {
 
     @Test
     public void birthDateToDisplayedBirthday_setsYearToNextYear_ifBirthdayHasPassed() {
-        DateUtil.setNow(new DateTime(2020, 10, 4, 12, 50));
-        when(settings.getTimeZone()).thenReturn(DateTimeZone.UTC);
+        DateUtil.setNow(ZonedDateTime.of(2020, 10, 4, 12, 50, 0, 0, ZoneId.systemDefault()));
+        when(settings.getTimeZone()).thenReturn(ZoneOffset.UTC);
         when(settings.getEventsEnded()).thenReturn(EndedSomeTimeAgo.NONE);
 
-        LocalDate birthDate = new LocalDate(1995, 10, 3);
+        LocalDate birthDate = LocalDate.of(1995, 10, 3);
 
         LocalDate result = DateUtil.birthDateToDisplayedBirthday(birthDate, settings);
 
@@ -191,11 +191,11 @@ public class DateUtilTest {
 
     @Test
     public void birthDateToDisplayedBirthday_returnsPastBirthday_ifIsToBeDisplayedInPastEvents() {
-        DateUtil.setNow(new DateTime(2020, 10, 4, 12, 50));
-        when(settings.getTimeZone()).thenReturn(DateTimeZone.UTC);
+        DateUtil.setNow(ZonedDateTime.of(2020, 10, 4, 12, 50, 0, 0, ZoneId.systemDefault()));
+        when(settings.getTimeZone()).thenReturn(ZoneOffset.UTC);
         when(settings.getEventsEnded()).thenReturn(EndedSomeTimeAgo.YESTERDAY);
 
-        LocalDate birthDate = new LocalDate(1995, 10, 3);
+        LocalDate birthDate = LocalDate.of(1995, 10, 3);
 
         LocalDate result = DateUtil.birthDateToDisplayedBirthday(birthDate, settings);
 

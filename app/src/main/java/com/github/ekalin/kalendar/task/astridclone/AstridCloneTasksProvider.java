@@ -9,7 +9,6 @@ import android.net.Uri;
 import android.text.TextUtils;
 import android.util.Log;
 import androidx.core.util.Supplier;
-
 import com.github.ekalin.kalendar.KalendarClickReceiver;
 import com.github.ekalin.kalendar.prefs.EventSource;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
@@ -81,11 +80,11 @@ public class AstridCloneTasksProvider extends AbstractTaskProvider {
         // Tasks.org uses 0 in the dates column to represent no date set
         where.append(AND_BRACKET)
                 .append(OPEN_BRACKET).append(AstridCloneTasksContract.Tasks.COLUMN_START_DATE).append(NOT_EQUALS).append(0)
-                .append(AND).append(AstridCloneTasksContract.Tasks.COLUMN_START_DATE).append(LTE).append(mEndOfTimeRange.getMillis())
+                .append(AND).append(AstridCloneTasksContract.Tasks.COLUMN_START_DATE).append(LTE).append(mEndOfTimeRange.toInstant().toEpochMilli())
                 .append(CLOSING_BRACKET)
                 .append(OR)
                 .append(OPEN_BRACKET).append(AstridCloneTasksContract.Tasks.COLUMN_START_DATE).append(EQUALS).append(0)
-                .append(AND).append(AstridCloneTasksContract.Tasks.COLUMN_DUE_DATE).append(LTE).append(mEndOfTimeRange.getMillis())
+                .append(AND).append(AstridCloneTasksContract.Tasks.COLUMN_DUE_DATE).append(LTE).append(mEndOfTimeRange.toInstant().toEpochMilli())
                 .append(CLOSING_BRACKET)
                 .append(CLOSING_BRACKET);
     }

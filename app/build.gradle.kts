@@ -7,7 +7,7 @@ val versionMinor = 0
 val versionPatch = 0
 val versionBuild = 1
 
-val minSdkVersion = 23
+val minSdkVersion = 26
 val compileSdkVersion = 37
 val targetSdkVersion = 37
 
@@ -62,7 +62,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.remoteviews)
     implementation(libs.androidx.preference)
-    implementation(libs.joda.time)
     implementation(libs.jaredrummler.colorpicker)
 
     testImplementation(libs.junit)

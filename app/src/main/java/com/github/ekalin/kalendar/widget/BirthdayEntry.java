@@ -3,6 +3,8 @@ package com.github.ekalin.kalendar.widget;
 import com.github.ekalin.kalendar.birthday.BirthdayEvent;
 import com.github.ekalin.kalendar.util.DateUtil;
 
+import java.time.LocalTime;
+
 public class BirthdayEntry extends WidgetEntry {
     private BirthdayEvent event;
 
@@ -14,7 +16,7 @@ public class BirthdayEntry extends WidgetEntry {
         BirthdayEntry entry = new BirthdayEntry();
         entry.event = event;
 
-        entry.setStartDate(event.getDate().toDateTimeAtStartOfDay(event.getZone()));
+        entry.setStartDate(event.getDate().atStartOfDay(event.getZone()));
 
         return entry;
     }
@@ -29,7 +31,7 @@ public class BirthdayEntry extends WidgetEntry {
 
     @Override
     public boolean isCurrent() {
-        return getStartDate().equals(DateUtil.now(event.getZone()).withTimeAtStartOfDay());
+        return getStartDate().equals(DateUtil.now(event.getZone()).with(LocalTime.MIN));
     }
 
     @Override

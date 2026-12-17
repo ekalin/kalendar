@@ -8,11 +8,10 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.util.CalendarIntentUtil;
+
+import java.time.ZonedDateTime;
 
 public class KalendarClickReceiver extends BroadcastReceiver {
     private static final String TAG = KalendarClickReceiver.class.getSimpleName();
@@ -73,7 +72,7 @@ public class KalendarClickReceiver extends BroadcastReceiver {
     }
 
     private void viewCalendarToday(Context context) {
-        viewEntry(context, CalendarIntentUtil.createOpenCalendarAtDayFillInIntent(new DateTime()));
+        viewEntry(context, CalendarIntentUtil.createOpenCalendarAtDayFillInIntent(ZonedDateTime.now()));
     }
 
     private void addCalendarEvent(Context context) {

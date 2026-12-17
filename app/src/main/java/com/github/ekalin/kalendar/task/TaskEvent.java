@@ -1,16 +1,17 @@
 package com.github.ekalin.kalendar.task;
 
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-
 import com.github.ekalin.kalendar.util.DateUtil;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 public class TaskEvent {
     private long id;
     private String title;
-    private DateTime startDate;
-    private DateTime dueDate;
-    private DateTimeZone zone;
+    private ZonedDateTime startDate;
+    private ZonedDateTime dueDate;
+    private ZoneId zone;
     private int color;
 
     public long getId() {
@@ -29,25 +30,25 @@ public class TaskEvent {
         this.title = title;
     }
 
-    public DateTime getStartDate() {
+    public ZonedDateTime getStartDate() {
         return startDate;
     }
 
-    public DateTime getDueDate() {
+    public ZonedDateTime getDueDate() {
         return dueDate;
     }
 
     public void setDates(Long startDateMillis, Long dueDateMillis) {
         if (startDateMillis != null) {
-            this.startDate = new DateTime(startDateMillis, zone);
+            this.startDate = Instant.ofEpochMilli(startDateMillis).atZone(zone);
 
             if (dueDateMillis != null) {
-                this.dueDate = new DateTime(dueDateMillis, zone);
+                this.dueDate = Instant.ofEpochMilli(dueDateMillis).atZone(zone);
             } else {
                 this.dueDate = this.startDate;
             }
         } else if (dueDateMillis != null) {
-            this.startDate = new DateTime(dueDateMillis, zone);
+            this.startDate = Instant.ofEpochMilli(dueDateMillis).atZone(zone);
             this.dueDate = this.startDate;
         } else {
             this.startDate = DateUtil.now(zone);
@@ -55,11 +56,11 @@ public class TaskEvent {
         }
     }
 
-    public DateTimeZone getZone() {
+    public ZoneId getZone() {
         return zone;
     }
 
-    public void setZone(DateTimeZone zone) {
+    public void setZone(ZoneId zone) {
         this.zone = zone;
     }
 

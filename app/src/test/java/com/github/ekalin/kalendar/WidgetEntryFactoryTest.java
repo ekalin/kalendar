@@ -2,9 +2,17 @@ package com.github.ekalin.kalendar;
 
 import android.content.Context;
 import androidx.test.core.app.ApplicationProvider;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
+import com.github.ekalin.kalendar.calendar.CalendarEvent;
+import com.github.ekalin.kalendar.prefs.AllSettings;
+import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
+import com.github.ekalin.kalendar.task.TaskEvent;
+import com.github.ekalin.kalendar.util.DateUtil;
+import com.github.ekalin.kalendar.widget.CalendarEntry;
+import com.github.ekalin.kalendar.widget.DayHeader;
+import com.github.ekalin.kalendar.widget.TaskEntry;
+import com.github.ekalin.kalendar.widget.WidgetEntry;
+import com.github.ekalin.kalendar.widget.WidgetEntryVisualizer;
+import com.google.common.truth.Correspondence;
 import org.junit.After;
 import org.junit.Rule;
 import org.junit.Test;
@@ -16,22 +24,13 @@ import org.mockito.quality.Strictness;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.util.ReflectionHelpers;
 
-import com.github.ekalin.kalendar.calendar.CalendarEvent;
-import com.github.ekalin.kalendar.prefs.AllSettings;
-import com.github.ekalin.kalendar.prefs.InstanceSettingsTestHelper;
-import com.github.ekalin.kalendar.task.TaskEvent;
-import com.github.ekalin.kalendar.util.DateUtil;
-import com.github.ekalin.kalendar.widget.CalendarEntry;
-import com.github.ekalin.kalendar.widget.DayHeader;
-import com.github.ekalin.kalendar.widget.TaskEntry;
-import com.github.ekalin.kalendar.widget.WidgetEntry;
-import com.github.ekalin.kalendar.widget.WidgetEntryVisualizer;
-
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-
-import com.google.common.truth.Correspondence;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.Mockito.doReturn;
@@ -48,7 +47,7 @@ public class WidgetEntryFactoryTest {
     private WidgetEntryVisualizer<WidgetEntry> eventProvider;
 
     private final Context context = ApplicationProvider.getApplicationContext();
-    private final DateTime today = DateTime.now();
+    private final ZonedDateTime today = ZonedDateTime.now();
 
     @After
     public void reset() {
@@ -65,7 +64,7 @@ public class WidgetEntryFactoryTest {
 
     @Test
     public void getEventEntries_returnsEventsSorted() {
-        DateUtil.setNow(new DateTime(2019, 8, 7, 0, 0, DateTimeZone.getDefault()));
+        DateUtil.setNow(dateTime(2019, 8, 7, 0, 0));
 
         new InstanceSettingsTestHelper(context, 1).setShowDayHeaders(false);
 
@@ -79,14 +78,14 @@ public class WidgetEntryFactoryTest {
     }
 
     private List<WidgetEntry> createEventListForSortTest() {
-        DayHeader dayHeader = new DayHeader(new DateTime(2019, 8, 8, 0, 0), DateTimeZone.getDefault());
-        TaskEntry task1 = createTaskEntry(new DateTime(2019, 8, 8, 12, 0),
-                new DateTime(2019, 8, 9, 15, 0, 0), "task1");
-        TaskEntry task2 = createTaskEntry(new DateTime(2019, 8, 8, 10, 0),
-                new DateTime(2019, 8, 9, 16, 0, 0), "task2");
-        CalendarEntry calendar1 = createCalendarEntry(new DateTime(2019, 8, 8, 0, 0), "calendar1");
-        CalendarEntry calendar2 = createCalendarEntry(new DateTime(2019, 8, 8, 15, 30), "calendar2");
-        CalendarEntry calendar3 = createCalendarEntry(new DateTime(2019, 8, 9, 10, 0), "calendar3");
+        DayHeader dayHeader = new DayHeader(dateTime(2019, 8, 8, 0, 0), ZoneId.systemDefault());
+        TaskEntry task1 = createTaskEntry(dateTime(2019, 8, 8, 12, 0),
+                dateTime(2019, 8, 9, 15, 0), "task1");
+        TaskEntry task2 = createTaskEntry(dateTime(2019, 8, 8, 10, 0),
+                dateTime(2019, 8, 9, 16, 0), "task2");
+        CalendarEntry calendar1 = createCalendarEntry(dateTime(2019, 8, 8, 0, 0), "calendar1");
+        CalendarEntry calendar2 = createCalendarEntry(dateTime(2019, 8, 8, 15, 30), "calendar2");
+        CalendarEntry calendar3 = createCalendarEntry(dateTime(2019, 8, 9, 10, 0), "calendar3");
         return Arrays.asList(task2, calendar3, calendar2, dayHeader, calendar1, task1);
     }
 
@@ -109,11 +108,11 @@ public class WidgetEntryFactoryTest {
 
         WidgetEntry entry = widgetEntries.get(0);
         assertThat(entry).isInstanceOf(DayHeader.class);
-        assertThat(entry.getStartDay()).isEqualTo(today.withTimeAtStartOfDay());
+        assertThat(entry.getStartDay()).isEqualTo(today.with(LocalTime.MIN));
 
         entry = widgetEntries.get(2);
         assertThat(entry).isInstanceOf(DayHeader.class);
-        assertThat(entry.getStartDay()).isEqualTo(today.plusDays(2).withTimeAtStartOfDay());
+        assertThat(entry.getStartDay()).isEqualTo(today.plusDays(2).with(LocalTime.MIN));
     }
 
     @Test
@@ -135,15 +134,15 @@ public class WidgetEntryFactoryTest {
 
         WidgetEntry entry = widgetEntries.get(0);
         assertThat(entry).isInstanceOf(DayHeader.class);
-        assertThat(entry.getStartDay()).isEqualTo(today.withTimeAtStartOfDay());
+        assertThat(entry.getStartDay()).isEqualTo(today.with(LocalTime.MIN));
 
         entry = widgetEntries.get(2);
         assertThat(entry).isInstanceOf(DayHeader.class);
-        assertThat(entry.getStartDay()).isEqualTo(today.plusDays(1).withTimeAtStartOfDay());
+        assertThat(entry.getStartDay()).isEqualTo(today.plusDays(1).with(LocalTime.MIN));
 
         entry = widgetEntries.get(3);
         assertThat(entry).isInstanceOf(DayHeader.class);
-        assertThat(entry.getStartDay()).isEqualTo(today.plusDays(2).withTimeAtStartOfDay());
+        assertThat(entry.getStartDay()).isEqualTo(today.plusDays(2).with(LocalTime.MIN));
     }
 
     private List<CalendarEntry> createEventListForDayHeaderTest() {
@@ -162,31 +161,35 @@ public class WidgetEntryFactoryTest {
         return factory;
     }
 
-    private TaskEntry createTaskEntry(DateTime startDate, DateTime dueDate, String title) {
+    private TaskEntry createTaskEntry(ZonedDateTime startDate, ZonedDateTime dueDate, String title) {
         TaskEvent event = new TaskEvent();
-        event.setZone(DateTimeZone.getDefault());
-        event.setDates(startDate.getMillis(), dueDate.getMillis());
+        event.setZone(ZoneId.systemDefault());
+        event.setDates(startDate.toInstant().toEpochMilli(), dueDate.toInstant().toEpochMilli());
         event.setTitle(title);
 
         return TaskEntry.fromEvent(event);
     }
 
-    private CalendarEntry createCalendarEntry(DateTime startDate, String title) {
-        CalendarEvent event = new CalendarEvent(AllSettings.instanceFromId(context, 1), DateTimeZone.getDefault(),
+    private CalendarEntry createCalendarEntry(ZonedDateTime startDate, String title) {
+        CalendarEvent event = new CalendarEvent(AllSettings.instanceFromId(context, 1), ZoneId.systemDefault(),
                 false);
-        event.setStartMillis(startDate.getMillis());
+        event.setStartMillis(startDate.toInstant().toEpochMilli());
         event.setTitle(title);
         return CalendarEntry.fromEvent(event, startDate);
     }
 
     private static String getEventTitle(WidgetEntry widgetEntry) {
         if (widgetEntry instanceof DayHeader) {
-            return "Day Header for " + widgetEntry.getStartDay().toString("yyyy-MM-dd");
+            return "Day Header for " + widgetEntry.getStartDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         } else if (widgetEntry instanceof CalendarEntry) {
             return ((CalendarEntry) widgetEntry).getTitle();
         } else if (widgetEntry instanceof TaskEntry) {
             return ((TaskEntry) widgetEntry).getTitle();
         }
         return "Unknown entry type";
+    }
+
+    private ZonedDateTime dateTime(int year, int month, int day, int hour, int minute) {
+        return ZonedDateTime.of(year, month, day, hour, minute, 0, 0, ZoneId.systemDefault());
     }
 }

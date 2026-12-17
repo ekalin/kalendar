@@ -23,7 +23,7 @@ Kalendar is a home screen widget for your Android device. Each widget has its ow
 * Fully resizable widget with two alternative layouts and layout customizations.
 * Lock time zone when travelling to different time zones.
 * Backup and restore settings, cloning widgets on the same or different devices.
-* Android 6+ supported. Supports Android tablets.
+* Android 8+ supported. Supports Android tablets.
 
 Note on Tasks support: As there is no unified way to access tasks created in different applications, each application needs its own implementation. Currently supported:
 
@@ -38,6 +38,10 @@ open [issues](https://github.com/ekalin/kalendar/issues) and
 provide [pull requests](https://github.com/ekalin/kalendar/pulls).
 
 ## Changelog
+
+### Next release
+
+* Android 8+ is now required.
 
 ### v11
 

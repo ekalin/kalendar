@@ -2,19 +2,17 @@ package com.github.ekalin.kalendar.provider;
 
 import android.database.Cursor;
 import android.net.Uri;
-
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
+import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import com.github.ekalin.kalendar.prefs.InstanceSettings;
-import com.github.ekalin.kalendar.util.DateUtil;
 
 /**
  * Useful for logging and mocking CalendarContentProvider
@@ -33,7 +31,7 @@ public class QueryResult {
     private static final String KEY_PROJECTION = "projection";
     private static final String KEY_SELECTION = "selection";
 
-    private final DateTime executedAt;
+    private final ZonedDateTime executedAt;
     private final int widgetId;
     private QueryResultType type;
     private Uri uri;
@@ -43,7 +41,7 @@ public class QueryResult {
 
     public QueryResult(InstanceSettings settings, QueryResultType type, Uri uri, String[] projection, String selection) {
         this.widgetId = settings.getWidgetId();
-        this.executedAt = DateUtil.now(settings.getTimeZone());
+        this.executedAt = ZonedDateTime.now(settings.getTimeZone());
         this.type = type;
         this.uri = uri;
         this.projection = projection;
@@ -110,11 +108,12 @@ public class QueryResult {
 
     public JSONObject toJson() throws JSONException {
         JSONObject json = new JSONObject();
-        json.put(KEY_EXECUTED_AT, executedAt.getMillis());
-        DateTimeZone zone = executedAt.getZone();
-        json.put(KEY_TIME_ZONE_ID, zone.getID());
-        json.put(KEY_MILLIS_OFFSET_FROM_UTC_TO_LOCAL, zone.getOffset(executedAt));
-        json.put(KEY_STANDARD_MILLIS_OFFSET_FROM_UTC_TO_LOCAL, zone.getStandardOffset(executedAt.getMillis()));
+        Instant executedAtInstant = executedAt.toInstant();
+        json.put(KEY_EXECUTED_AT, executedAtInstant.toEpochMilli());
+        ZoneId zone = executedAt.getZone();
+        json.put(KEY_TIME_ZONE_ID, zone.getId());
+        json.put(KEY_MILLIS_OFFSET_FROM_UTC_TO_LOCAL, zone.getRules().getOffset(executedAtInstant));
+        json.put(KEY_STANDARD_MILLIS_OFFSET_FROM_UTC_TO_LOCAL, zone.getRules().getStandardOffset(executedAtInstant));
         json.put(KEY_TYPE, type);
         json.put(KEY_URI, uri != null ? uri.toString() : "");
         json.put(KEY_PROJECTION, arrayOfStingsToJson(projection));

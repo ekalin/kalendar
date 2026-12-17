@@ -5,13 +5,11 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.util.Log;
-
-import org.joda.time.DateTime;
-
 import com.github.ekalin.kalendar.prefs.AllSettings;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.util.DateUtil;
 
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,7 +39,7 @@ public class KalendarAppWidgetProvider extends AppWidgetProvider {
             return;
         }
 
-        DateTime nextUpdate = getFactory(context, widgetId).updateWidget();
+        ZonedDateTime nextUpdate = getFactory(context, widgetId).updateWidget();
         lastUpdated.put(widgetId, System.currentTimeMillis());
         scheduleNextUpdate(context, widgetId, nextUpdate);
     }
@@ -50,12 +48,12 @@ public class KalendarAppWidgetProvider extends AppWidgetProvider {
         return factories.computeIfAbsent(widgetId, (id) -> new KalendarRemoteViewsFactory(context, id));
     }
 
-    private void scheduleNextUpdate(Context context, int widgetId, DateTime nextUpdate) {
+    private void scheduleNextUpdate(Context context, int widgetId, ZonedDateTime nextUpdate) {
         InstanceSettings settings = AllSettings.instanceFromId(context, widgetId);
 
-        DateTime now = DateUtil.now(settings.getTimeZone());
+        ZonedDateTime now = DateUtil.now(settings.getTimeZone());
 
-        DateTime minimumUpdateInterval = now.plusMinutes(MINIMUM_UPDATE_MINUTES);
+        ZonedDateTime minimumUpdateInterval = now.plusMinutes(MINIMUM_UPDATE_MINUTES);
         if (minimumUpdateInterval.isBefore(nextUpdate)) {
             nextUpdate = minimumUpdateInterval;
         }

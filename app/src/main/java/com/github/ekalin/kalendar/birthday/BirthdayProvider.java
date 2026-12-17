@@ -9,9 +9,6 @@ import android.net.Uri;
 import android.provider.ContactsContract;
 import android.util.Log;
 import androidx.core.util.Supplier;
-
-import org.joda.time.LocalDate;
-
 import com.github.ekalin.kalendar.KalendarClickReceiver;
 import com.github.ekalin.kalendar.prefs.InstanceSettings;
 import com.github.ekalin.kalendar.prefs.PermissionRequester;
@@ -21,6 +18,7 @@ import com.github.ekalin.kalendar.provider.QueryResultsStorage;
 import com.github.ekalin.kalendar.util.DateUtil;
 import com.github.ekalin.kalendar.util.PermissionsUtil;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;

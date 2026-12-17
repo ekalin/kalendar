@@ -3,12 +3,6 @@ package com.github.ekalin.kalendar.calendar;
 import android.content.Context;
 import android.view.View;
 import android.widget.RemoteViews;
-
-import org.joda.time.DateTime;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import com.github.ekalin.kalendar.AlarmIndicatorScaled;
 import com.github.ekalin.kalendar.R;
 import com.github.ekalin.kalendar.RecurringIndicatorScaled;
@@ -17,6 +11,11 @@ import com.github.ekalin.kalendar.widget.CalendarEntry;
 import com.github.ekalin.kalendar.widget.EventEntryLayout;
 import com.github.ekalin.kalendar.widget.WidgetEntry;
 import com.github.ekalin.kalendar.widget.WidgetEntryVisualizer;
+
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.github.ekalin.kalendar.util.RemoteViewsUtil.setBackgroundColor;
 import static com.github.ekalin.kalendar.util.RemoteViewsUtil.setDrawableColor;
@@ -109,16 +108,15 @@ public class CalendarEventVisualizer extends WidgetEntryVisualizer<CalendarEntry
     }
 
     private CalendarEntry getDayOneEntry(CalendarEvent event) {
-        DateTime firstDate = event.getStartDate();
-        DateTime dayOfStartOfTimeRange = calendarContentProvider.getStartOfTimeRange()
-                .withTimeAtStartOfDay();
+        ZonedDateTime firstDate = event.getStartDate();
+        ZonedDateTime dayOfStartOfTimeRange = calendarContentProvider.getStartOfTimeRange().with(LocalTime.MIN);
         if (firstDate.isBefore(calendarContentProvider.getStartOfTimeRange())
                 && event.getEndDate().isAfter(calendarContentProvider.getStartOfTimeRange())) {
             if (event.isAllDay() || firstDate.isBefore(dayOfStartOfTimeRange)) {
                 firstDate = dayOfStartOfTimeRange;
             }
         }
-        DateTime today = DateUtil.now(event.getStartDate().getZone()).withTimeAtStartOfDay();
+        ZonedDateTime today = DateUtil.now(event.getStartDate().getZone()).with(LocalTime.MIN);
         if (event.isActive() && firstDate.isBefore(today)) {
             firstDate = today;
         }
@@ -131,11 +129,11 @@ public class CalendarEventVisualizer extends WidgetEntryVisualizer<CalendarEntry
             return;
         }
 
-        DateTime endDate = event.getEndDate();
+        ZonedDateTime endDate = event.getEndDate();
         if (endDate.isAfter(calendarContentProvider.getEndOfTimeRange())) {
             endDate = calendarContentProvider.getEndOfTimeRange();
         }
-        DateTime thisDay = dayOneEntry.getStartDay().plusDays(1).withTimeAtStartOfDay();
+        ZonedDateTime thisDay = dayOneEntry.getStartDay().plusDays(1).with(LocalTime.MIN);
         while (thisDay.isBefore(endDate)) {
             CalendarEntry nextEntry = CalendarEntry.fromEvent(dayOneEntry.getEvent(), thisDay);
             entryList.add(nextEntry);

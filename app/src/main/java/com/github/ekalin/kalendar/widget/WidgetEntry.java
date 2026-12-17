@@ -1,40 +1,41 @@
 package com.github.ekalin.kalendar.widget;
 
-import org.joda.time.DateTime;
-import org.joda.time.Days;
-
 import com.github.ekalin.kalendar.util.DateUtil;
 
+import java.time.Duration;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
+
 public class WidgetEntry implements Comparable<WidgetEntry> {
-    private DateTime startDate;
+    private ZonedDateTime startDate;
     private int priority;
 
     protected WidgetEntry(int priority) {
         this.priority = priority;
     }
 
-    public DateTime getStartDate() {
+    public ZonedDateTime getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(DateTime startDate) {
+    public void setStartDate(ZonedDateTime startDate) {
         this.startDate = startDate;
     }
 
-    public DateTime getStartDay() {
-        return getStartDate().withTimeAtStartOfDay();
+    public ZonedDateTime getStartDay() {
+        return getStartDate().with(LocalTime.MIN);
     }
 
     public int getDaysFromToday() {
-        return Days.daysBetween(DateUtil.now(startDate.getZone()).withTimeAtStartOfDay(),
-                startDate.withTimeAtStartOfDay()).getDays();
+        return (int) Duration.between(DateUtil.now(startDate.getZone()).with(LocalTime.MIN),
+                startDate.with(LocalTime.MIN)).toDays();
     }
 
     public boolean isCurrent() {
         return false;
     }
 
-    public DateTime getNextUpdateTime() {
+    public ZonedDateTime getNextUpdateTime() {
         return null;
     }
 
@@ -54,7 +55,7 @@ public class WidgetEntry implements Comparable<WidgetEntry> {
         return order;
     }
 
-    protected DateTime getDateForSortingWithinDay() {
+    protected ZonedDateTime getDateForSortingWithinDay() {
         return getStartDate();
     }
 

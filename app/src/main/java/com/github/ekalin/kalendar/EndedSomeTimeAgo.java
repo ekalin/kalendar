@@ -1,13 +1,14 @@
 package com.github.ekalin.kalendar;
 
-import org.joda.time.DateTime;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
 
 public enum EndedSomeTimeAgo {
     NONE("NONE", 0),
     TODAY("TODAY", 0) {
         @Override
-        public DateTime endedAt(DateTime now) {
-            return now.withTimeAtStartOfDay();
+        public ZonedDateTime endedAt(ZonedDateTime now) {
+            return now.with(LocalTime.MIN);
         }
     },
     ONE_HOUR("ONE_HOUR", 1),
@@ -15,8 +16,8 @@ public enum EndedSomeTimeAgo {
     FOUR_HOURS("FOUR_HOURS", 4),
     YESTERDAY("YESTERDAY", 0) {
         @Override
-        public DateTime endedAt(DateTime now) {
-            return now.withTimeAtStartOfDay().minusDays(1);
+        public ZonedDateTime endedAt(ZonedDateTime now) {
+            return now.with(LocalTime.MIN).minusDays(1);
         }
     };
 
@@ -28,7 +29,7 @@ public enum EndedSomeTimeAgo {
         this.hoursAgo = hoursAgo;
     }
 
-    public DateTime endedAt(DateTime now) {
+    public ZonedDateTime endedAt(ZonedDateTime now) {
         return now.minusHours(hoursAgo);
     }
 
